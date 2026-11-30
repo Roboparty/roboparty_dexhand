@@ -3,12 +3,33 @@ Section: libs
 Priority: optional
 Maintainer: RoboParty <2321901849@qq.com>
 Build-Depends: debhelper-compat (= 12), cmake, pkg-config,
-               pybind11-dev, python3-dev
+               pybind11-dev, python3-dev,
+               python3-colcon-common-extensions,
+               ros-jazzy-ament-cmake,
+               ros-jazzy-rclcpp,
+               ros-jazzy-rcl-interfaces,
+               ros-jazzy-std-msgs,
+               ros-jazzy-std-srvs,
+               ros-jazzy-sensor-msgs,
+               ros-jazzy-rosidl-default-generators,
+               ros-jazzy-rosidl-default-runtime
 
 Package: roboparty-dexhand
 Architecture: any
-Depends: ${shlibs:Depends}, ${misc:Depends}, python3, roboparty-base (>= 1.0.0)
+Depends: ${shlibs:Depends}, ${misc:Depends}, python3,
+         roboparty-base (>= 1.0.0),
+         ros-jazzy-rclcpp,
+         ros-jazzy-rcl-interfaces,
+         ros-jazzy-std-msgs,
+         ros-jazzy-std-srvs,
+         ros-jazzy-sensor-msgs,
+         ros-jazzy-rosidl-default-runtime,
+         ros-jazzy-rclpy,
+         ros-jazzy-launch,
+         ros-jazzy-launch-ros,
+         ros-jazzy-ament-index-python
 Description: RP_Hand dexterous hand SDK
  RP_Hand dexterous hand SDK for Linux and Windows CAN-FD with C++, Python and
  ROS 2 interfaces.
- Provides shared libraries, headers, Python bindings and ROS 2 packages.
+ Provides shared libraries, headers, Python bindings, the DH116S firmware and
+ the rphand_ros node with its launch files and scripts.

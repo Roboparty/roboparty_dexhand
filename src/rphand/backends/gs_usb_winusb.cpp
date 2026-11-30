@@ -234,19 +234,6 @@ struct GsUsbWinUsb::Impl {
 GsUsbWinUsb::GsUsbWinUsb() : impl_(std::make_unique<Impl>()) {}
 GsUsbWinUsb::~GsUsbWinUsb() { close(); }
 void GsUsbWinUsb::close() { impl_->close(); }
-bool GsUsbWinUsb::inspect(const std::string& serial) {
-    Impl device;
-    if (!device.access(serial)) return false;
-    std::cout << "gs_usb CAN FD: serial=" << serial
-              << " channels=" << unsigned(device.config[3]) + 1
-              << " firmware=" << gs::get32(device.config.data()+4)
-              << " hardware=" << gs::get32(device.config.data()+8)
-              << " clock=" << gs::get32(device.capabilities.data()+4)
-              << " features=0x" << std::hex << gs::get32(device.capabilities.data()) << std::dec
-              << " rx_packet_size=" << device.input_packet_size
-              << " (read-only; CAN not started)\n";
-    return true;
-}
 bool GsUsbWinUsb::open(const ConnectionOptions& options) {
     close();
     if (options.channel != 0 || options.bitrate <= 0 || options.data_bitrate <= 0 ||

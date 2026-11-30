@@ -23,7 +23,7 @@ try:
 except ImportError:
     fcntl = None
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 SIDES = {1: 'Right', 2: 'Left'}
 BUNDLED_FILES = {
     1: 'DH116SR-CANFD-APP-H6E001-V1.22.upd',
@@ -79,10 +79,20 @@ def firmware(path):
                 checksum_verified=expected is not None)
 
 
+def bundled_firmware(side_raw):
+    """Locate the bundled image in a source checkout or an installed package."""
+    name = BUNDLED_FILES[side_raw]
+    for base in (ROOT / 'firmware', ROOT / 'share' / 'rphand' / 'firmware'):
+        candidate = base / name
+        if candidate.is_file():
+            return candidate
+    return ROOT / 'firmware' / name
+
+
 def select_firmware(identity, path=None):
     if identity['version_raw'] <= 120:
         raise Failure('Upgrade requires the current firmware version to be greater than 1.20')
-    image = firmware(path if path else ROOT / 'firmware' / BUNDLED_FILES[identity['side_raw']])
+    image = firmware(path if path else bundled_firmware(identity['side_raw']))
     if image['side_raw'] != identity['side_raw']:
         raise Failure(f'Firmware is for {SIDES[image["side_raw"]]}, but the connected hand is {identity["side"]}')
     if image['version_raw'] < identity['version_raw']:

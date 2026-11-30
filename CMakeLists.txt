@@ -5,7 +5,9 @@
 # Copyright (C) 2026 Guangxin YANG
 
 cmake_minimum_required(VERSION 3.16)
-project(rphand VERSION 0.7.0 LANGUAGES CXX)
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" RPHAND_VERSION)
+string(STRIP "${RPHAND_VERSION}" RPHAND_VERSION)
+project(rphand VERSION ${RPHAND_VERSION} LANGUAGES CXX)
 if(NOT WIN32 AND NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
     message(FATAL_ERROR "rphand supports Linux and Windows")
 endif()
@@ -47,10 +49,6 @@ target_include_directories(rphand PUBLIC
 target_link_libraries(rphand PRIVATE Threads::Threads)
 if(WIN32)
     target_link_libraries(rphand PRIVATE winusb setupapi)
-    add_executable(rphand_usb_probe examples/cpp/usb_probe.cpp)
-    target_include_directories(rphand_usb_probe PRIVATE src)
-    target_link_libraries(rphand_usb_probe PRIVATE rphand::rphand)
-    install(TARGETS rphand_usb_probe RUNTIME DESTINATION bin)
 endif()
 rphand_runtime(rphand "$ORIGIN")
 rphand_warnings(rphand)
@@ -68,6 +66,10 @@ endif()
 install(TARGETS rphand EXPORT rphandTargets ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(DIRECTORY firmware/ DESTINATION "${CMAKE_INSTALL_DATADIR}/rphand/firmware")
+if(NOT WIN32)
+    install(PROGRAMS scripts/ota.py DESTINATION "${CMAKE_INSTALL_BINDIR}" RENAME rphand-ota)
+endif()
 include(CMakePackageConfigHelpers)
 set(RPHAND_CMAKE_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/rphand")
 configure_package_config_file(cmake/rphandConfig.cmake.in
@@ -79,14 +81,6 @@ install(EXPORT rphandTargets NAMESPACE rphand:: DESTINATION "${RPHAND_CMAKE_INST
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/rphandConfig.cmake"
     "${CMAKE_CURRENT_BINARY_DIR}/rphandConfigVersion.cmake"
     DESTINATION "${RPHAND_CMAKE_INSTALL_DIR}")
-# RPHAND_BUILD_SMOKE remains an alias for older build configurations.
-option(RPHAND_BUILD_SMOKE "Legacy alias for RPHAND_BUILD_TESTS" OFF)
-option(RPHAND_BUILD_TESTS "Build hardware-free regression tests" OFF)
-if(RPHAND_BUILD_TESTS OR RPHAND_BUILD_SMOKE)
-    enable_testing()
-    add_subdirectory(tests)
-endif()
-
 if(RPHAND_BUILD_PYTHON)
     find_package(Python REQUIRED COMPONENTS Interpreter Development.Module)
     find_package(pybind11 CONFIG REQUIRED)

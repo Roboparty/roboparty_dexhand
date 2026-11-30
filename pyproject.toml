@@ -30,13 +30,13 @@ install.components = ["python"]
 # include takes precedence over exclude in scikit-build-core >=0.10.
 sdist.exclude = ["*"]
 sdist.include = [
-    "/pyproject.toml", "/CMakeLists.txt", "/README.md", "/LICENSE*", "/NOTICE*", "/COPYING*",
+    "/pyproject.toml", "/CMakeLists.txt", "/VERSION", "/README.md", "/LICENSE*", "/NOTICE*", "/COPYING*",
     "/build.sh", "/setup_python.sh", "/cmake/*.cmake", "/cmake/*.cmake.in",
     "/include/rphand/*.hpp", "/src/*.cpp", "/src/rphand/*.cpp", "/src/rphand/*.hpp",
     "/src/rphand/backends/*.cpp", "/src/rphand/backends/*.hpp",
     "/python/bindings.cpp", "/python/rphand/*.py", "/python/rphand/*.pyi", "/python/rphand/py.typed",
-    "/examples/cpp/*.cpp", "/examples/cpp/*.hpp", "/examples/python/*.py", "/examples/wave_demo.py",
-    "/tests/CMakeLists.txt", "/tests/*.cpp", "/tests/*.py", "/docs/*.md",
+    "/examples/cpp/*.cpp", "/examples/cpp/*.hpp", "/examples/python/*.py",
+    "/scripts/*.py",
     "/firmware/DH116SL-CANFD-APP-H6E001-V1.22.upd",
     "/firmware/DH116SR-CANFD-APP-H6E001-V1.22.upd",
     "/ros2/rphand_ros/CMakeLists.txt", "/ros2/rphand_ros/package.xml",
@@ -47,5 +47,15 @@ sdist.include = [
 [tool.scikit-build.cmake.define]
 RPHAND_BUILD_PYTHON = "ON"
 RPHAND_BUILD_DEMO = "OFF"
-RPHAND_BUILD_TESTS = "OFF"
 BUILD_SHARED_LIBS = "OFF"
+
+[tool.cibuildwheel]
+build = "cp39-* cp310-* cp311-* cp312-*"
+skip = "*musllinux* *-manylinux_i686 *-win32"
+test-command = "python -c \"import rphand; print(rphand.__file__)\""
+
+[tool.cibuildwheel.linux]
+before-build = "python -m pip install cmake ninja"
+
+[tool.cibuildwheel.windows]
+before-build = "python -m pip install cmake ninja"

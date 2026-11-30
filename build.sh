@@ -23,20 +23,19 @@ rphand_jobs="${RPHAND_BUILD_JOBS:-2}"
 if [[ "$rphand_mode" == cpp || "$rphand_mode" == all ]]; then
     cmake -S "$rphand_root" -B "$rphand_root/build/cpp" \
         -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \
-        -DRPHAND_BUILD_PYTHON=OFF -DRPHAND_BUILD_DEMO=ON -DRPHAND_BUILD_TESTS=OFF \
+        -DRPHAND_BUILD_PYTHON=OFF -DRPHAND_BUILD_DEMO=ON \
         -DCMAKE_INSTALL_PREFIX="$rphand_root/install/cpp"
     cmake --build "$rphand_root/build/cpp" --parallel "$rphand_jobs"
     cmake --install "$rphand_root/build/cpp"
 fi
 if [[ "$rphand_mode" == python || "$rphand_mode" == all ]]; then
-    cmake -S "$rphand_root" -B "$rphand_root/build/python" \
-        -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \
-        -DRPHAND_BUILD_PYTHON=ON -DRPHAND_BUILD_DEMO=OFF -DRPHAND_BUILD_TESTS=OFF \
-        -DPython_EXECUTABLE="${RPHAND_PYTHON:-/usr/bin/python3}"
-    cmake --build "$rphand_root/build/python" --parallel "$rphand_jobs"
-    cmake --install "$rphand_root/build/python" --prefix "$rphand_root/install/python" --component python
-    PYTHONPATH="$rphand_root/install/python" "${RPHAND_PYTHON:-/usr/bin/python3}" -c \
-        'import rphand; print("Python SDK ready:", rphand.__file__)'
+    rphand_python="${RPHAND_PYTHON:-/usr/bin/python3}"
+    if ! "$rphand_python" -m build --version >/dev/null 2>&1; then
+        printf 'python -m build not available: %s -m pip install build\n' "$rphand_python" >&2
+        exit 1
+    fi
+    "$rphand_python" -m build --outdir "$rphand_root/dist" "$rphand_root"
+    printf 'Wheel and sdist written to %s/dist\n' "$rphand_root"
 fi
 if [[ "$rphand_mode" == ros || "$rphand_mode" == all ]]; then
     rphand_ros_setup="${ROS_SETUP:-/opt/ros/${ROS_DISTRO:-jazzy}/setup.bash}"

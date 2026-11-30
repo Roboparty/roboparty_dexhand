@@ -14,6 +14,7 @@
 # Runtime and local environment
 *.log
 /logs/
+/log/
 .env
 .env.*
 !.env.example

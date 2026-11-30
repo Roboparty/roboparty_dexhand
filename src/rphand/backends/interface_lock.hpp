@@ -9,8 +9,8 @@
 #include <unistd.h>
 
 namespace rphand::detail {
-// SDK sessions share the interface; OTA holds the same file exclusively.
-// Keep the legacy name so the standalone DH116S updater participates too.
+// SDK sessions share the interface; external OTA tools hold the same lock.
+// Keep the legacy name for compatibility with the standalone DH116S updater.
 class InterfaceLock {
 public:
     InterfaceLock() = default;

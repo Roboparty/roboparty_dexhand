@@ -1,0 +1,151 @@
+name: SDK
+on: [push, pull_request]
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Version consistency check
+        run: python scripts/version.py --check
+      - name: Tag matches VERSION
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          test "v$(cat VERSION)" = "$GITHUB_REF_NAME" || {
+            echo "::error::tag $GITHUB_REF_NAME does not match VERSION $(cat VERSION)"
+            exit 1
+          }
+
+  cpp:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure C++
+        run: cmake -S . -B build/check -DCMAKE_BUILD_TYPE=Release
+      - name: Build C++
+        run: cmake --build build/check --config Release --parallel 2
+      - name: Install C++
+        run: cmake --install build/check --config Release --prefix "${{ github.workspace }}/install/check"
+
+  python:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-2022]
+        python-version: ['3.9', '3.10', '3.11', '3.12']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install build
+          python -m build --outdir dist
+      - name: Install from wheel
+        run: python -m pip install --no-index --find-links dist rphand
+      - name: Import smoke test
+        run: python -c "import rphand; print(rphand.__file__)"
+
+  ros2-jazzy:
+    needs: version
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ROS build tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            python3-colcon-common-extensions python3-rosdep
+
+      - name: Install ROS dependencies
+        run: |
+          rosdep update
+          rosdep install --from-paths ros2 --ignore-src -y
+
+      - name: Build ROS 2 package
+        run: |
+          . /opt/ros/jazzy/setup.bash
+          colcon build --base-paths ros2 \
+            --build-base build/ros --install-base install/ros \
+            --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+
+  wheels:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            name: linux-x86_64
+            archs: x86_64
+          - os: ubuntu-24.04-arm
+            name: linux-aarch64
+            archs: aarch64
+          - os: windows-latest
+            name: windows-amd64
+            archs: AMD64
+    runs-on: ${{ matrix.os }}
+    env:
+      CIBW_ARCHS_LINUX: ${{ matrix.archs }}
+      CIBW_ARCHS_WINDOWS: ${{ matrix.archs }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build sdist
+        if: matrix.name == 'linux-x86_64'
+        run: |
+          python -m pip install build
+          python -m build --sdist --outdir dist
+      - name: Build wheels
+        uses: pypa/cibuildwheel@v2.21.3
+        with:
+          output-dir: wheelhouse
+      - name: Upload wheels
+        uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+      - name: Upload sdist
+        if: matrix.name == 'linux-x86_64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  pypi:
+    needs: wheels
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: sdist
+          path: dist
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist

@@ -1,7 +1,20 @@
 #!/usr/bin/make -f
 
+SHELL := /bin/bash
+
 INSTALL_PREFIX ?= /opt/roboparty
+ROS_DISTRO ?= jazzy
+ROS_SETUP ?= /opt/ros/$(ROS_DISTRO)
+PYTHON_VERSION ?= 3.12
+PKG_NAME = roboparty-dexhand
 export DH_VERBOSE = 1
+export ROS_DISTRO
+export ROS_SETUP
+export AMENT_PREFIX_PATH = $(ROS_SETUP)
+export CMAKE_PREFIX_PATH = $(INSTALL_PREFIX):$(ROS_SETUP)
+export PYTHONPATH = $(ROS_SETUP)/lib/python$(PYTHON_VERSION)/site-packages:$(ROS_SETUP)/local/lib/python$(PYTHON_VERSION)/dist-packages
+export LD_LIBRARY_PATH := $(ROS_SETUP)/lib$(if $(LD_LIBRARY_PATH),:$(LD_LIBRARY_PATH))
+export CCACHE_DISABLE = 1
 
 %:
 	dh $@ --buildsystem=cmake
@@ -9,7 +22,43 @@ export DH_VERBOSE = 1
 override_dh_auto_configure:
 	dh_auto_configure -- \
 		-DCMAKE_INSTALL_PREFIX=$(INSTALL_PREFIX) \
-		-DCMAKE_PREFIX_PATH=$(INSTALL_PREFIX) \
+		-DCMAKE_PREFIX_PATH="$(INSTALL_PREFIX);$(ROS_SETUP)" \
 		-DCMAKE_INSTALL_LIBDIR=lib \
 		-DRPHAND_BUILD_PYTHON=ON \
+		-DPython_EXECUTABLE=/usr/bin/python3 \
 		-DCMAKE_BUILD_TYPE=Release
+
+override_dh_auto_install:
+	dh_auto_install --destdir=debian/$(PKG_NAME)
+
+	# Build the ROS 2 package with colcon into the same prefix.
+	rm -rf debian/colcon-build debian/colcon-install
+	. $(ROS_SETUP)/setup.bash && \
+	{ [ ! -f $(INSTALL_PREFIX)/setup.bash ] || . $(INSTALL_PREFIX)/setup.bash; } && \
+	colcon build \
+		--base-paths ros2 \
+		--build-base debian/colcon-build \
+		--install-base debian/colcon-install \
+		--merge-install \
+		--cmake-args \
+			-DCMAKE_BUILD_TYPE=Release \
+			-DCMAKE_PREFIX_PATH="$(INSTALL_PREFIX);$(ROS_SETUP)" \
+			-DCMAKE_INSTALL_RPATH="$(INSTALL_PREFIX)/lib;$(ROS_SETUP)/lib" \
+			-DCMAKE_BUILD_RPATH="$(INSTALL_PREFIX)/lib;$(ROS_SETUP)/lib"
+
+	install -d debian/$(PKG_NAME)$(INSTALL_PREFIX)
+	cp -a debian/colcon-install/. debian/$(PKG_NAME)$(INSTALL_PREFIX)/
+
+	# The prefix setup files come from roboparty-base; keep package-level ones.
+	rm -f debian/$(PKG_NAME)$(INSTALL_PREFIX)/setup.* \
+		debian/$(PKG_NAME)$(INSTALL_PREFIX)/local_setup.* \
+		debian/$(PKG_NAME)$(INSTALL_PREFIX)/_local_setup_util_*.py \
+		debian/$(PKG_NAME)$(INSTALL_PREFIX)/COLCON_IGNORE \
+		debian/$(PKG_NAME)$(INSTALL_PREFIX)/.colcon_install_layout
+
+override_dh_auto_clean:
+	dh_auto_clean
+	rm -rf debian/colcon-build debian/colcon-install
+
+override_dh_shlibdeps:
+	dh_shlibdeps -- -l$(INSTALL_PREFIX)/lib -l$(ROS_SETUP)/lib --ignore-missing-info
