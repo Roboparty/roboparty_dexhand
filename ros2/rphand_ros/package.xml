@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <package format="3">
   <name>rphand_ros</name>
-  <version>0.7.0</version>
+  <version>0.8.0</version>
   <description>rphand C++ driver for ROS 2 Jazzy.</description>
   <maintainer email="dev@roboparty.com">RoboParty</maintainer>
   <author>IcedVodka</author>
@@ -15,9 +15,11 @@
   <depend>rcl_interfaces</depend>
   <depend>std_msgs</depend>
   <depend>std_srvs</depend>
-  <depend>sensor_msgs</depend>
+  <build_depend>sensor_msgs</build_depend>
   <exec_depend>rosidl_default_runtime</exec_depend>
   <exec_depend>rclpy</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>ament_index_python</exec_depend>

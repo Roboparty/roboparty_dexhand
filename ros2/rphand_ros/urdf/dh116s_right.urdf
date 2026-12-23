@@ -1,0 +1,509 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter --><robot name="DH116S-R000-A1">
+  <!--
+    Authoritative kinematic description for this hand is the MJCF model.
+
+    Independent DOFs: finger11, finger12, finger21, finger31, finger41, finger51
+    Passive follower joints:
+      finger13 follows finger12
+      finger22 follows finger21
+      finger32 follows finger31
+      finger42 follows finger41
+      finger52 follows finger51
+
+    Note: URDF mimic supports only linear coupling:
+      q_follower = multiplier * q_driver + offset
+    The MJCF model uses quadratic coupling for the passive joints. The mimic tags
+    below therefore preserve the dependency and use least-squares linear fits over
+    each driver's configured motion range, but they do not exactly reproduce the
+    nonlinear MJCF equality constraints.
+  -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="-2.67830831856969E-05 0.00949942620542904 0.0475578965802541" rpy="0 0 0"/>
+      <mass value="0.286014615826156"/>
+      <inertia ixx="0.000125764956592082" ixy="6.33079324160603E-07" ixz="2.69208596155069E-06" iyy="0.000180813690321111" iyz="-4.27536071817642E-06" izz="7.87740554775199E-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/base_link.STL"/>
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/base_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+  <link name="finger11_link">
+    <inertial>
+      <origin xyz="-0.00541930125668494 -0.0069089532232995 0.00236018745183042" rpy="0 0 0"/>
+      <mass value="0.00704882683260625"/>
+      <inertia ixx="9.60081402397277E-07" ixy="8.15601077156743E-09" ixz="2.93092241428593E-08" iyy="9.99001768540923E-07" iyz="7.71710993583493E-08" izz="2.79955900293984E-07"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger11_link.STL"/>
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger11_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger11" type="revolute">
+    <origin xyz="0.019011443942029 -0.00780399999999971 0.0343199999999998" rpy="0 0 1.4189526818714"/>
+    <parent link="base_link"/>
+    <child link="finger11_link"/>
+    <axis xyz="0 0 -1"/>
+    <limit lower="0" upper="1.527163" effort="0" velocity="0"/>
+  </joint>
+  <link name="finger12_link">
+    <inertial>
+      <origin xyz="1.02734785737552E-07 -0.00219194130145475 0.020895985521679" rpy="0 0 0"/>
+      <mass value="0.0428222793574531"/>
+      <inertia ixx="4.41365782098465E-06" ixy="1.70234272449242E-12" ixz="-1.27277721714261E-10" iyy="5.22063192157309E-06" iyz="-3.99429466549165E-08" izz="2.07037771830509E-06"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger12_link.STL"/>
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger12_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger12" type="revolute">
+    <origin xyz="-0.00241716818193387 -0.0149999999957004 0.00671430739411609" rpy="0.914460600969039 -0.26179938779915 0"/>
+    <parent link="finger11_link"/>
+    <child link="finger12_link"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="0" upper="1.134464" effort="0" velocity="0"/>
+  </joint>
+  <link name="finger13_link">
+    <inertial>
+      <origin xyz="1.91882099507615E-05 -0.000463935055915771 0.00909187045343736" rpy="0 0 0"/>
+      <mass value="0.00525471372132511"/>
+      <inertia ixx="2.4561530676431E-07" ixy="-8.64550316144199E-10" ixz="-1.38788152200918E-09" iyy="3.17677422319145E-07" iyz="-1.49798212984465E-08" izz="1.66583999008421E-07"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger13_link.STL"/>
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger13_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger13" type="revolute">
+    <origin xyz="0.00598654106733671 -0.0125165261747051 0.0381626484720598" rpy="0.382919042912385 0.147573481949468 0.0154304498115495"/>
+    <parent link="finger12_link"/>
+    <child link="finger13_link"/>
+    <axis xyz="-1 0 0"/>
+    <limit lower="0" upper="1.13" effort="0" velocity="0"/>
+    <mimic joint="finger12" multiplier="0.8626" offset="-0.003015929"/>
+  </joint>
+  <link name="finger14_link">
+    <inertial>
+      <origin xyz="-2.49122638248944E-06 0.00516007252704193 0.0119238243161881" rpy="0 0 0"/>
+      <mass value="0.0024049563782369"/>
+      <inertia ixx="6.5127442109687E-08" ixy="-3.01006496628918E-10" ixz="-5.9761099573293E-10" iyy="9.99447611237114E-08" iyz="1.21188114992515E-09" izz="5.50291232772391E-08"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger14_link.STL"/>
+      </geometry>
+      <material name="">
+        <color rgba="0.2 0.2 0.2 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger14_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger14" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="finger13_link"/>
+    <child link="finger14_link"/>
+    <axis xyz="0 0 0"/>
+  </joint>
+  <link name="finger21_link">
+    <inertial>
+      <origin xyz="0.000282459368180221 0.00175936731940523 0.0145328422299771" rpy="0 0 0"/>
+      <mass value="0.00561967074785325"/>
+      <inertia ixx="3.83875507750818E-07" ixy="5.38855175832635E-09" ixz="1.94572851161741E-09" iyy="4.16463503992591E-07" iyz="1.17764602403546E-08" izz="2.09573392689093E-07"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger21_link.STL"/>
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger21_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger21" type="revolute">
+    <origin xyz="0.0262687686016299 0.00528244145664834 0.0838772330726273" rpy="0.184030828348921 0.0900710961718212 0"/>
+    <parent link="base_link"/>
+    <child link="finger21_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0" upper="1.256637" effort="0" velocity="0"/>
+  </joint>
+  <link name="finger22_link">
+    <inertial>
+      <origin xyz="0.000174188634086039 0.00127663331994858 0.0111741221422568" rpy="0 0 0"/>
+      <mass value="0.00347127987506293"/>
+      <inertia ixx="3.57121475031863E-07" ixy="4.53057502034807E-11" ixz="9.50123518304273E-09" iyy="3.5841609398754E-07" iyz="4.23702439589789E-08" izz="6.22183775142746E-08"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger22_link.STL"/>
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger22_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger22" type="revolute">
+    <origin xyz="0 0 0.028026675184573" rpy="0 0 0"/>
+    <parent link="finger21_link"/>
+    <child link="finger22_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0" upper="1.75" effort="0" velocity="0"/>
+    <mimic joint="finger21" multiplier="1.4238" offset="-0.064994316"/>
+  </joint>
+  <link name="finger23_link">
+    <inertial>
+      <origin xyz="-0.000908093609852806 -0.00445426261594123 0.0193067186518687" rpy="0 0 0"/>
+      <mass value="0.000820181954905162"/>
+      <inertia ixx="4.67915684224336E-08" ixy="6.47847408959969E-10" ixz="1.58734945860601E-09" iyy="5.05257178874578E-08" iyz="9.60179864444548E-09" izz="1.75701611485089E-08"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger23_link.STL"/>
+      </geometry>
+      <material name="">
+        <color rgba="0.2 0.2 0.2 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger23_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger23" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="finger22_link"/>
+    <child link="finger23_link"/>
+    <axis xyz="0 0 0"/>
+  </joint>
+  <link name="finger31_link">
+    <inertial>
+      <origin xyz="-1.95914709777423E-06 0.0017335086518564 0.016664360860586" rpy="0 0 0"/>
+      <mass value="0.00682595332473639"/>
+      <inertia ixx="5.84266125624262E-07" ixy="-6.71260126900767E-11" ixz="-4.27468786122795E-11" iyy="6.2243219004893E-07" iyz="1.93568499072361E-08" izz="2.53229519191883E-07"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger31_link.STL"/>
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger31_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger31" type="revolute">
+    <origin xyz="0.00874401205559361 0.00650966935499851 0.0881661201014335" rpy="0.175821944347936 0.05205044550937 -0.0495268334341439"/>
+    <parent link="base_link"/>
+    <child link="finger31_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0" upper="1.256637" effort="0" velocity="0"/>
+  </joint>
+  <link name="finger32_link">
+    <inertial>
+      <origin xyz="3.26555056688604E-06 0.000134265534765116 0.0130158878410618" rpy="0 0 0"/>
+      <mass value="0.00386277288167305"/>
+      <inertia ixx="5.05532244612851E-07" ixy="-4.51387772295627E-10" ixz="1.88687097538048E-09" iyy="4.93871992227815E-07" iyz="9.50557409040367E-08" izz="8.34184852678071E-08"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger32_link.STL"/>
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger32_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger32" type="revolute">
+    <origin xyz="0 -0.000265259842373017 0.0325298807757662" rpy="0 0 0"/>
+    <parent link="finger31_link"/>
+    <child link="finger32_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0" upper="1.75" effort="0" velocity="0"/>
+    <mimic joint="finger31" multiplier="1.451" offset="-0.075338882"/>
+  </joint>
+  <link name="finger33_link">
+    <inertial>
+      <origin xyz="1.12424859625981E-06 -0.00554672977767839 0.0207983454174664" rpy="0 0 0"/>
+      <mass value="0.00231973016314992"/>
+      <inertia ixx="1.58221002541948E-07" ixy="3.65136096997519E-12" ixz="-7.17652978528751E-12" iyy="1.5086379768244E-07" iyz="4.47170170768507E-08" izz="4.41893131609754E-08"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger33_link.STL"/>
+      </geometry>
+      <material name="">
+        <color rgba="0.2 0.2 0.2 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger33_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger33" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="finger32_link"/>
+    <child link="finger33_link"/>
+    <axis xyz="0 0 0"/>
+  </joint>
+  <link name="finger41_link">
+    <inertial>
+      <origin xyz="-0.000101801400603257 0.00188855775830094 0.0145243090520512" rpy="0 0 0"/>
+      <mass value="0.00667377562969861"/>
+      <inertia ixx="5.42662361220486E-07" ixy="-2.62205268546609E-09" ixz="-9.25429948152716E-10" iyy="5.9215303160058E-07" iyz="2.00876160379608E-08" izz="2.63639778652575E-07"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger41_link.STL"/>
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger41_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger41" type="revolute">
+    <origin xyz="-0.00884629646917347 0.007306751562741 0.0874130612220856" rpy="0.185216698200614 -0.0252760066009568 0"/>
+    <parent link="base_link"/>
+    <child link="finger41_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0" upper="1.256637" effort="0" velocity="0"/>
+  </joint>
+  <link name="finger42_link">
+    <inertial>
+      <origin xyz="-7.19076815321323E-05 0.000907419172405093 0.0114795819950655" rpy="0 0 0"/>
+      <mass value="0.00369527916797641"/>
+      <inertia ixx="3.84695628012836E-07" ixy="-1.28232383645374E-10" ixz="-3.17689123571778E-11" iyy="3.83568870508481E-07" iyz="5.32971142055809E-08" izz="6.88547147299816E-08"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger42_link.STL"/>
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger42_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger42" type="revolute">
+    <origin xyz="0 0 0.0295285227667386" rpy="0 0 0"/>
+    <parent link="finger41_link"/>
+    <child link="finger42_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0" upper="1.75" effort="0" velocity="0"/>
+    <mimic joint="finger41" multiplier="1.4752" offset="-0.080705770"/>
+  </joint>
+  <link name="finger43_link">
+    <inertial>
+      <origin xyz="7.28829283135474E-05 -0.00510707620951075 0.019996898412413" rpy="0 0 0"/>
+      <mass value="0.000820251208792992"/>
+      <inertia ixx="4.66888658185511E-08" ixy="-1.42559236639065E-10" ixz="-4.9170744161645E-10" iyy="5.01826708410527E-08" iyz="1.04423429966998E-08" izz="1.80173384134529E-08"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger43_link.STL"/>
+      </geometry>
+      <material name="">
+        <color rgba="0.2 0.2 0.2 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger43_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger43" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="finger42_link"/>
+    <child link="finger43_link"/>
+    <axis xyz="0 0 0"/>
+  </joint>
+  <link name="finger51_link">
+    <inertial>
+      <origin xyz="-1.48406265875617E-06 0.00189425266314247 0.0131025818965841" rpy="0 0 0"/>
+      <mass value="0.00479741321475812"/>
+      <inertia ixx="2.81276202157551E-07" ixy="-7.56047683076583E-12" ixz="8.8468048995864E-11" iyy="3.17167672232255E-07" iyz="1.13863635888715E-08" izz="1.8293396093988E-07"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger51_link.STL"/>
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger51_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger51" type="revolute">
+    <origin xyz="-0.0263133099109462 0.00562794981638235 0.0830420444966198" rpy="0.153405557961376 -0.116668550344774 0.149285285649185"/>
+    <parent link="base_link"/>
+    <child link="finger51_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0" upper="1.256637" effort="0" velocity="0"/>
+  </joint>
+  <link name="finger52_link">
+    <inertial>
+      <origin xyz="-3.58417169681186E-05 0.00105263304883981 0.0087252264457564" rpy="0 0 0"/>
+      <mass value="0.00336612780084895"/>
+      <inertia ixx="2.41862332307726E-07" ixy="-1.43172904451115E-10" ixz="1.67304779847762E-09" iyy="2.41864950002692E-07" iyz="2.36388483063996E-08" izz="6.30082351698415E-08"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger52_link.STL"/>
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger52_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger52" type="revolute">
+    <origin xyz="0 0 0.0250241718362191" rpy="0 0 0"/>
+    <parent link="finger51_link"/>
+    <child link="finger52_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="0" upper="1.75" effort="0" velocity="0"/>
+    <mimic joint="finger51" multiplier="1.3517" offset="-0.085489717"/>
+  </joint>
+  <link name="finger53_link">
+    <inertial>
+      <origin xyz="-0.000101597159415455 -0.00420240434544964 0.0167623091483962" rpy="0 0 0"/>
+      <mass value="0.00149578721592065"/>
+      <inertia ixx="4.39306653006367E-08" ixy="5.60547791862061E-11" ixz="-2.47230751875008E-10" iyy="4.56160148474021E-08" iyz="1.05043396076271E-08" izz="2.11073455744992E-08"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger53_link.STL"/>
+      </geometry>
+      <material name="">
+        <color rgba="0.2 0.2 0.2 1"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://rphand_ros/meshes/right/finger53_link.STL"/>
+      </geometry>
+    </collision>
+  </link>
+  <joint name="finger53" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="finger52_link"/>
+    <child link="finger53_link"/>
+    <axis xyz="0 0 0"/>
+  </joint>
+</robot>

@@ -3,18 +3,15 @@
 SHELL := /bin/bash
 
 INSTALL_PREFIX ?= /opt/roboparty
-ROS_DISTRO ?= jazzy
-ROS_SETUP ?= /opt/ros/$(ROS_DISTRO)
-PYTHON_VERSION ?= 3.12
 PKG_NAME = roboparty-dexhand
 export DH_VERBOSE = 1
-export ROS_DISTRO
-export ROS_SETUP
-export AMENT_PREFIX_PATH = $(ROS_SETUP)
-export CMAKE_PREFIX_PATH = $(INSTALL_PREFIX):$(ROS_SETUP)
-export PYTHONPATH = $(ROS_SETUP)/lib/python$(PYTHON_VERSION)/site-packages:$(ROS_SETUP)/local/lib/python$(PYTHON_VERSION)/dist-packages
-export LD_LIBRARY_PATH := $(ROS_SETUP)/lib$(if $(LD_LIBRARY_PATH),:$(LD_LIBRARY_PATH))
 export CCACHE_DISABLE = 1
+
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+RPHAND_DEB_BUILD_TESTS := ON
+else
+RPHAND_DEB_BUILD_TESTS := OFF
+endif
 
 %:
 	dh $@ --buildsystem=cmake
@@ -22,43 +19,41 @@ export CCACHE_DISABLE = 1
 override_dh_auto_configure:
 	dh_auto_configure -- \
 		-DCMAKE_INSTALL_PREFIX=$(INSTALL_PREFIX) \
-		-DCMAKE_PREFIX_PATH="$(INSTALL_PREFIX);$(ROS_SETUP)" \
 		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DBUILD_SHARED_LIBS=OFF \
+		-DCMAKE_SKIP_BUILD_RPATH=OFF \
+		-DCMAKE_SKIP_INSTALL_RPATH=OFF \
+		-DRPHAND_BUILD_CLI=ON \
 		-DRPHAND_BUILD_PYTHON=ON \
+		-DRPHAND_BUILD_TESTS=$(RPHAND_DEB_BUILD_TESTS) \
 		-DPython_EXECUTABLE=/usr/bin/python3 \
 		-DCMAKE_BUILD_TYPE=Release
+
+override_dh_auto_test:
+	LD_LIBRARY_PATH="$(CURDIR)/obj-$(DEB_HOST_GNU_TYPE)$${LD_LIBRARY_PATH:+:$$LD_LIBRARY_PATH}" dh_auto_test
 
 override_dh_auto_install:
 	dh_auto_install --destdir=debian/$(PKG_NAME)
 
-	# Build the ROS 2 package with colcon into the same prefix.
-	rm -rf debian/colcon-build debian/colcon-install
-	. $(ROS_SETUP)/setup.bash && \
-	{ [ ! -f $(INSTALL_PREFIX)/setup.bash ] || . $(INSTALL_PREFIX)/setup.bash; } && \
-	colcon build \
-		--base-paths ros2 \
-		--build-base debian/colcon-build \
-		--install-base debian/colcon-install \
-		--merge-install \
-		--cmake-args \
-			-DCMAKE_BUILD_TYPE=Release \
-			-DCMAKE_PREFIX_PATH="$(INSTALL_PREFIX);$(ROS_SETUP)" \
-			-DCMAKE_INSTALL_RPATH="$(INSTALL_PREFIX)/lib;$(ROS_SETUP)/lib" \
-			-DCMAKE_BUILD_RPATH="$(INSTALL_PREFIX)/lib;$(ROS_SETUP)/lib"
+	# Install SocketCAN CAN-FD udev rules into /etc/udev/rules.d (mandatory).
+	install -D -m 0644 packaging/udev/99-rphand-canfd.rules \
+		debian/$(PKG_NAME)/etc/udev/rules.d/99-rphand-canfd.rules
 
-	install -d debian/$(PKG_NAME)$(INSTALL_PREFIX)
-	cp -a debian/colcon-install/. debian/$(PKG_NAME)$(INSTALL_PREFIX)/
+	# Register $(INSTALL_PREFIX)/lib with ldconfig so librphand_c.so resolves
+	# automatically on clean Ubuntu 22.04/24.04 hosts without LD_LIBRARY_PATH.
+	install -d debian/$(PKG_NAME)/etc/ld.so.conf.d
+	printf '%s/lib\n' "$(INSTALL_PREFIX)" > debian/$(PKG_NAME)/etc/ld.so.conf.d/$(PKG_NAME).conf
+	chmod 0644 debian/$(PKG_NAME)/etc/ld.so.conf.d/$(PKG_NAME).conf
 
-	# The prefix setup files come from roboparty-base; keep package-level ones.
-	rm -f debian/$(PKG_NAME)$(INSTALL_PREFIX)/setup.* \
-		debian/$(PKG_NAME)$(INSTALL_PREFIX)/local_setup.* \
-		debian/$(PKG_NAME)$(INSTALL_PREFIX)/_local_setup_util_*.py \
-		debian/$(PKG_NAME)$(INSTALL_PREFIX)/COLCON_IGNORE \
-		debian/$(PKG_NAME)$(INSTALL_PREFIX)/.colcon_install_layout
+	# Install third-party license notices in standard Debian doc path as well as SDK datadir.
+	install -D -m 0644 THIRD_PARTY_NOTICES.txt \
+		debian/$(PKG_NAME)/usr/share/doc/$(PKG_NAME)/THIRD_PARTY_NOTICES.txt
 
-override_dh_auto_clean:
-	dh_auto_clean
-	rm -rf debian/colcon-build debian/colcon-install
+	# Provide /usr/bin entrypoints so rphand-cli and rphand-ota work out of the box
+	# on clean hosts without extra PATH setup or roboparty-base.
+	install -d debian/$(PKG_NAME)/usr/bin
+	ln -sf $(INSTALL_PREFIX)/bin/rphand-cli debian/$(PKG_NAME)/usr/bin/rphand-cli
+	ln -sf $(INSTALL_PREFIX)/bin/rphand-ota debian/$(PKG_NAME)/usr/bin/rphand-ota
 
 override_dh_shlibdeps:
-	dh_shlibdeps -- -l$(INSTALL_PREFIX)/lib -l$(ROS_SETUP)/lib --ignore-missing-info
+	dh_shlibdeps -- -l$(CURDIR)/debian/$(PKG_NAME)$(INSTALL_PREFIX)/lib

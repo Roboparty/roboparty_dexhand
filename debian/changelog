@@ -1,3 +1,9 @@
+roboparty-dexhand (0.8.0-1) stable; urgency=medium
+
+  * Add C ABI, diagnostic CLI, extended motion/safety/scan APIs, Python kinematics/retargeting, ROS 2 URDF assets, and standalone .deb packaging.
+
+ -- RoboParty <2321901849@qq.com>  Tue, 22 Dec 2026 18:00:00 +0800
+
 roboparty-dexhand (0.7.0-1) stable; urgency=medium
 
   * Unify the SDK, Python, ROS 2 and documentation versions at 0.7.0.

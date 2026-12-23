@@ -2,21 +2,26 @@ name: Build RoboParty Dexhand Deb Package
 
 on:
   push:
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: write
 
-env:
-  ROS_DISTRO: ${{ vars.ROS_DISTRO || 'jazzy' }}
-
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - arch: amd64
+          - distro: ubuntu22.04
+            arch: amd64
+            os: ubuntu-22.04
+          - distro: ubuntu24.04
+            arch: amd64
             os: ubuntu-24.04
-          - arch: arm64
+          - distro: ubuntu24.04
+            arch: arm64
             os: [self-hosted, Linux, ARM64, "24.04"]
     runs-on: ${{ matrix.os }}
     steps:
@@ -34,43 +39,96 @@ jobs:
             exit 1
           }
 
-      - name: Setup ROS 2
-        if: matrix.arch == 'amd64'
-        uses: ros-tooling/setup-ros@v0.7
-        with:
-          required-ros-distributions: ${{ env.ROS_DISTRO }}
-
-      - name: Install build dependencies
+      - name: Install non-ROS build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             build-essential debhelper cmake dpkg-dev pkg-config \
-            pybind11-dev python3-dev python3-colcon-common-extensions
+            pybind11-dev python3-dev
 
-      - name: Install ROS 2 build dependencies
-        if: matrix.arch == 'amd64'
+      - name: Build and test deb package (zero ROS 2 dependency)
         run: |
-          sudo apt-get install -y --no-install-recommends \
-            ros-${ROS_DISTRO}-rosidl-default-generators \
-            ros-${ROS_DISTRO}-rosidl-default-runtime
-
-      - name: Build deb package
-        run: |
-          . /opt/ros/${ROS_DISTRO}/setup.sh
           dpkg-buildpackage -us -uc -b
-          mv ../*.deb .
+          RAW_DEB=$(ls -1 ../roboparty-dexhand_*.deb | head -n 1)
+          test -n "$RAW_DEB"
 
-          VERSION=$(dpkg-parsechangelog -S Version | cut -d'-' -f1 || echo "unknown")
-          echo "PKG_VERSION=$VERSION" >> $GITHUB_ENV
+          FULL_VERSION=$(dpkg-parsechangelog -S Version)
+          PKG_VERSION=$(echo "$FULL_VERSION" | cut -d'-' -f1)
+          DEB_FILE="roboparty-dexhand_${FULL_VERSION}_${{ matrix.distro }}_${{ matrix.arch }}.deb"
+          mv "$RAW_DEB" "$DEB_FILE"
+          sha256sum "$DEB_FILE" > "${DEB_FILE}.sha256"
 
-      - name: Upload deb artifact
+          echo "PKG_VERSION=$PKG_VERSION" >> "$GITHUB_ENV"
+          echo "DEB_FILE=$DEB_FILE" >> "$GITHUB_ENV"
+
+      - name: Verify deb package contents, visibility, and zero ROS 2 dependency
+        run: |
+          test -f "$DEB_FILE"
+          CONTENTS=$(dpkg-deb --contents "$DEB_FILE")
+          echo "$CONTENTS"
+
+          # Required packaged artifacts
+          echo "$CONTENTS" | grep -q '/lib/librphand_c\.so$'
+          echo "$CONTENTS" | grep -q '/include/rphand/rphand_c\.h$'
+          echo "$CONTENTS" | grep -q '/bin/rphand-cli$'
+          echo "$CONTENTS" | grep -q 'etc/udev/rules\.d/99-rphand-canfd\.rules$'
+          echo "$CONTENTS" | grep -q 'etc/ld\.so\.conf\.d/roboparty-dexhand\.conf$'
+          echo "$CONTENTS" | grep -q 'share/rphand/THIRD_PARTY_NOTICES\.txt$'
+          echo "$CONTENTS" | grep -q 'usr/share/doc/roboparty-dexhand/THIRD_PARTY_NOTICES\.txt$'
+
+          # Enforce zero ROS 2 and zero roboparty-base runtime dependency
+          DEPS=$(dpkg-deb -f "$DEB_FILE" Depends)
+          echo "Depends: $DEPS"
+          if echo "$DEPS" | grep -iE '(ros-|roboparty-base|libusb)'; then
+            echo "::error::Forbidden runtime dependency detected in .deb Depends: $DEPS"
+            exit 1
+          fi
+
+          # Inspect extracted librphand_c.so for hidden visibility, clean NEEDED libs, and glibc baseline
+          STAGE=$(mktemp -d)
+          trap 'rm -rf "$STAGE"' EXIT
+          dpkg-deb -x "$DEB_FILE" "$STAGE"
+          LIB=$(find "$STAGE" -name 'librphand_c.so' -type f | head -n 1)
+          test -n "$LIB"
+
+          SYMS=$(nm -D --defined-only -P "$LIB" | awk '{print $1}' | grep -Ev '^(_init|_fini|__bss_start|_edata|_end)$' || true)
+          test -n "$SYMS"
+          BAD=$(echo "$SYMS" | grep -Ev '^rphand_' || true)
+          if [ -n "$BAD" ]; then
+            echo "::error::Unexpected exported symbols in packaged $LIB:"
+            echo "$BAD"
+            exit 1
+          fi
+
+          NEEDED=$(readelf -d "$LIB" | grep '(NEEDED)' || true)
+          echo "$NEEDED"
+          if echo "$NEEDED" | grep -iE 'libusb|ros|rcl|ament'; then
+            echo "::error::Forbidden dynamic dependency in packaged $LIB"
+            exit 1
+          fi
+
+          if [ "${{ matrix.distro }}" = "ubuntu22.04" ]; then
+            HIGH_GLIBC=$(readelf --version-info "$LIB" | grep -oE 'GLIBC_[0-9]+\.[0-9]+' | sort -u | awk -F'[_.]' '($2 > 2) || ($2 == 2 && $3 > 35)' || true)
+            if [ -n "$HIGH_GLIBC" ]; then
+              echo "::error::Packaged librphand_c.so exceeds Ubuntu 22.04 glibc 2.35 baseline:"
+              echo "$HIGH_GLIBC"
+              exit 1
+            fi
+          fi
+
+      - name: Upload deb artifact and checksum
         uses: actions/upload-artifact@v4
         with:
-          name: roboparty-dexhand-v${{ env.PKG_VERSION }}-${{ matrix.arch }}
-          path: "*.deb"
+          name: roboparty-dexhand-v${{ env.PKG_VERSION }}-${{ matrix.distro }}-${{ matrix.arch }}
+          path: |
+            ${{ env.DEB_FILE }}
+            ${{ env.DEB_FILE }}.sha256
+          if-no-files-found: error
 
       - name: Upload to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: "*.deb"
+          files: |
+            ${{ env.DEB_FILE }}
+            ${{ env.DEB_FILE }}.sha256

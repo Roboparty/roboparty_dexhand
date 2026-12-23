@@ -3,6 +3,7 @@
 // Copyright (C) 2026 wentywenty
 // Copyright (C) 2026 cwl
 // Copyright (C) 2026 Guangxin YANG
+// Copyright (C) 2026 Duanle
 
 #include <rphand/hand.hpp>
 #include <rclcpp/rclcpp.hpp>
@@ -13,10 +14,13 @@
 #include <algorithm>
 #include <chrono>
 #include <condition_variable>
+#include <cstdint>
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <sstream>
 #include <stdexcept>
+#include <string>
 #include <thread>
 
 using namespace std::chrono_literals;
@@ -98,6 +102,55 @@ private:
     using Target = std::array<int, 6>;
     using Clock = std::chrono::steady_clock;
 
+    static const char* state_quality_name(rphand::StateQuality quality) {
+        switch (quality) {
+            case rphand::StateQuality::Uninitialized: return "Uninitialized";
+            case rphand::StateQuality::Ok: return "Ok";
+            case rphand::StateQuality::Stale: return "Stale";
+            case rphand::StateQuality::LinkLost: return "LinkLost";
+            case rphand::StateQuality::Fault: return "Fault";
+        }
+        return "Unknown";
+    }
+
+    static const char* error_domain_name(rphand::ErrorDomain domain) {
+        switch (domain) {
+            case rphand::ErrorDomain::None: return "None";
+            case rphand::ErrorDomain::Argument: return "Argument";
+            case rphand::ErrorDomain::State: return "State";
+            case rphand::ErrorDomain::Transport: return "Transport";
+            case rphand::ErrorDomain::Protocol: return "Protocol";
+            case rphand::ErrorDomain::Timeout: return "Timeout";
+            case rphand::ErrorDomain::DeviceFault: return "DeviceFault";
+            case rphand::ErrorDomain::StaleFeedback: return "StaleFeedback";
+            case rphand::ErrorDomain::Capability: return "Capability";
+            case rphand::ErrorDomain::Identity: return "Identity";
+            case rphand::ErrorDomain::Internal: return "Internal";
+        }
+        return "Unknown";
+    }
+
+    static std::string format_sdk_error(const rphand::SdkError& err) {
+        std::ostringstream oss;
+        oss << "domain=" << error_domain_name(err.domain)
+            << " code=" << static_cast<std::uint32_t>(err.code)
+            << " raw_code=" << err.raw_code
+            << " log_id=" << err.log_id
+            << " retryable=" << (err.retryable ? "true" : "false")
+            << " auto_stopped=" << (err.auto_stopped ? "true" : "false");
+        if (!err.device_id.empty()) oss << " device_id=" << err.device_id;
+        if (!err.message.empty()) oss << " message=\"" << err.message << '"';
+        if (!err.recovery_hint.empty()) oss << " hint=\"" << err.recovery_hint << '"';
+        return oss.str();
+    }
+
+    std::string last_error_summary() const {
+        if (!hand_) return "no active Hand session";
+        const auto err = hand_->get_last_error();
+        if (err.ok() && err.message.empty()) return "SDK returned false";
+        return format_sdk_error(err);
+    }
+
     bool exiting() {
         std::lock_guard<std::mutex> lock(mutex_);
         return exiting_ || stop_requested_ || !rclcpp::ok(get_node_base_interface()->get_context());
@@ -106,7 +159,7 @@ private:
     template<class F> bool attempt(const char* operation, F call) {
         try {
             if (call()) return true;
-            RCLCPP_WARN(get_logger(), "%s not confirmed", operation);
+            RCLCPP_WARN(get_logger(), "%s not confirmed (%s)", operation, last_error_summary().c_str());
         } catch (const std::exception& e) {
             RCLCPP_ERROR(get_logger(), "%s: %s", operation, e.what());
         } catch (...) {
@@ -116,6 +169,7 @@ private:
     }
 
     void cleanup() {
+        last_state_quality_ = rphand::StateQuality::Uninitialized;
         if (!hand_) return;
         const auto started = Clock::now();
         if (hand_->is_connected()) {
@@ -134,10 +188,11 @@ private:
         try {
             if (exiting()) throw std::runtime_error("Node shutting down");
             hand_ = std::make_unique<rphand::Hand>();
+            last_state_quality_ = rphand::StateQuality::Uninitialized;
             auto perform = [&](const char* name, auto call) {
                 step = name;
                 if (exiting()) throw std::runtime_error("Node shutting down");
-                if (!call()) throw std::runtime_error("SDK returned false");
+                if (!call()) throw std::runtime_error(last_error_summary());
             };
             perform("connect", [this] { return hand_->connect(interface_, node_id_); });
             perform("disable", [this] { return hand_->disable(); });
@@ -212,9 +267,11 @@ private:
             }
             if (Clock::now() >= next_command) {
                 try {
-                    if (target && (!hand_ || !hand_->set_positions(*target)))
+                    if (target && (!hand_ || !hand_->set_positions(*target))) {
                         RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000,
-                            "Position send failed; reset may be required");
+                            "Position send failed (%s); reset may be required",
+                            last_error_summary().c_str());
+                    }
                 } catch (const std::exception& e) {
                     RCLCPP_ERROR_THROTTLE(get_logger(), *get_clock(), 2000, "Position send: %s", e.what());
                 } catch (...) {
@@ -234,10 +291,52 @@ private:
     }
 
     void publish_state() {
-        const auto s = hand_ ? hand_->get_state() : rphand::HandState{};
+        const auto snap = hand_ ? hand_->get_state_snapshot() : rphand::StateSnapshot{};
+        const auto& s = snap.state;
+        const bool fresh_ok = snap.quality == rphand::StateQuality::Ok && s.feedback_valid;
+
+        if (hand_) {
+            const auto prev = last_state_quality_;
+            last_state_quality_ = snap.quality;
+            if (snap.quality == rphand::StateQuality::Stale) {
+                RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000,
+                    "Hand feedback Stale (age_ms=%u, frame_seq=%llu); feedback_valid=false (%s)",
+                    snap.age_ms, static_cast<unsigned long long>(snap.frame_seq),
+                    last_error_summary().c_str());
+            } else if (snap.quality == rphand::StateQuality::LinkLost) {
+                RCLCPP_ERROR_THROTTLE(get_logger(), *get_clock(), 2000,
+                    "Hand feedback LinkLost (age_ms=%u, frame_seq=%llu); feedback_valid=false (%s)",
+                    snap.age_ms, static_cast<unsigned long long>(snap.frame_seq),
+                    last_error_summary().c_str());
+            } else if (snap.quality == rphand::StateQuality::Fault) {
+                RCLCPP_ERROR_THROTTLE(get_logger(), *get_clock(), 2000,
+                    "Hand feedback Fault (age_ms=%u, frame_seq=%llu, faults=[%d,%d,%d,%d,%d,%d]); "
+                    "feedback_valid=false (%s)",
+                    snap.age_ms, static_cast<unsigned long long>(snap.frame_seq),
+                    s.fault_codes[0], s.fault_codes[1], s.fault_codes[2],
+                    s.fault_codes[3], s.fault_codes[4], s.fault_codes[5],
+                    last_error_summary().c_str());
+            } else if (snap.quality == rphand::StateQuality::Ok &&
+                       (prev == rphand::StateQuality::Stale ||
+                        prev == rphand::StateQuality::LinkLost ||
+                        prev == rphand::StateQuality::Fault)) {
+                RCLCPP_INFO(get_logger(), "Hand feedback recovered: %s -> Ok (frame_seq=%llu, age_ms=%u)",
+                    state_quality_name(prev),
+                    static_cast<unsigned long long>(snap.frame_seq), snap.age_ms);
+            }
+            const bool any_estop = std::any_of(snap.emergency_stopped.begin(), snap.emergency_stopped.end(),
+                [](bool v) { return v; });
+            if (any_estop) {
+                RCLCPP_WARN_THROTTLE(get_logger(), *get_clock(), 2000,
+                    "Hand E-Stop active on one or more axes (state_quality=%s, frame_seq=%llu)",
+                    state_quality_name(snap.quality),
+                    static_cast<unsigned long long>(snap.frame_seq));
+            }
+        }
+
         State msg;
         msg.header.stamp = now();
-        msg.feedback_valid = s.feedback_valid;
+        msg.feedback_valid = fresh_ok;
         std::copy(s.positions.begin(), s.positions.end(), msg.positions.begin());
         std::copy(s.velocities.begin(), s.velocities.end(), msg.velocities.begin());
         std::copy(s.currents.begin(), s.currents.end(), msg.currents.begin());
@@ -245,10 +344,17 @@ private:
         std::copy(s.homed.begin(), s.homed.end(), msg.homed.begin());
         std::copy(s.torque_reached.begin(), s.torque_reached.end(), msg.torque_reached.begin());
         std::copy(s.fault_codes.begin(), s.fault_codes.end(), msg.fault_codes.begin());
+        msg.state_quality = static_cast<std::uint8_t>(snap.quality);
+        msg.frame_seq = snap.frame_seq;
+        msg.feedback_age_ms = snap.age_ms;
+        std::copy(snap.stopped.begin(), snap.stopped.end(), msg.stopped.begin());
+        std::copy(snap.emergency_stopped.begin(), snap.emergency_stopped.end(), msg.emergency_stopped.begin());
+        msg.temperature_valid = snap.temperature_valid;
         publisher_->publish(msg);
     }
 
     std::unique_ptr<rphand::Hand> hand_;
+    rphand::StateQuality last_state_quality_ = rphand::StateQuality::Uninitialized;
     std::string interface_;
     int node_id_, speed_, current_;
     std::chrono::nanoseconds command_period_{5000000};

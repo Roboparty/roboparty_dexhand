@@ -1,4 +1,11 @@
-#!/bin/bash
+#!/bin/sh
 set -e
 
 ldconfig
+
+if [ "$1" = "configure" ] && command -v udevadm >/dev/null 2>&1; then
+    udevadm control --reload-rules >/dev/null 2>&1 || true
+    udevadm trigger --subsystem-match=usb --subsystem-match=tty --subsystem-match=net >/dev/null 2>&1 || true
+fi
+
+#DEBHELPER#

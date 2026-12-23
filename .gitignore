@@ -26,4 +26,22 @@ __pycache__/
 *.py[cod]
 .venv/
 /dist/
+/wheelhouse/
 *.egg-info/
+
+# Internal / excluded documentation folders (never commit doc/docs)
+/doc/
+/docs/
+
+# Debian packaging output
+*.deb
+*.changes
+*.buildinfo
+*.dsc
+*.sha256
+/debian/.debhelper/
+/debian/files
+/debian/roboparty-dexhand/
+/debian/*.substvars
+/debian/*.log
+

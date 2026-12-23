@@ -1,3 +1,10 @@
+// SPDX-License-Identifier: GPL-3.0
+// Copyright (C) 2026 IcedVodka
+// Copyright (C) 2026 wentywenty
+// Copyright (C) 2026 cwl
+// Copyright (C) 2026 Guangxin YANG
+// Copyright (C) 2026 Duanle
+
 #pragma once
 
 #include <cerrno>
@@ -10,7 +17,7 @@
 
 namespace rphand::detail {
 // SDK sessions share the interface; external OTA tools hold the same lock.
-// Keep the legacy name for compatibility with the standalone DH116S updater.
+// Keep the legacy name for compatibility with scripts/ota.py and the standalone DH116S updater.
 class InterfaceLock {
 public:
     InterfaceLock() = default;
@@ -28,17 +35,29 @@ public:
         const int flags = O_RDONLY | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK;
         fd_ = ::open(path.c_str(), flags);
         if (fd_ < 0 && errno == ENOENT) {
-            fd_ = ::open(path.c_str(), flags | O_CREAT | O_EXCL, 0644);
-            if (fd_ < 0 && errno == EEXIST) fd_ = ::open(path.c_str(), flags);
+            // Use 0666 + best-effort fchmod(0666) so multi-user Ubuntu 24 setups
+            // and restrictive umasks do not lock out other non-root users.
+            fd_ = ::open(path.c_str(), flags | O_CREAT | O_EXCL, 0666);
+            if (fd_ >= 0) {
+                const int saved_errno = errno;
+                (void)::fchmod(fd_, 0666);
+                errno = saved_errno;
+            } else if (errno == EEXIST) {
+                fd_ = ::open(path.c_str(), flags);
+            }
         }
         if (fd_ < 0) return false;
         struct stat info{};
-        if (fstat(fd_, &info) != 0) return fail();
+        if (::fstat(fd_, &info) != 0) return fail();
         if (!S_ISREG(info.st_mode)) {
             errno = EINVAL;
             return fail();
         }
-        if (flock(fd_, LOCK_SH | LOCK_NB) != 0) return fail();
+        int rc = -1;
+        do {
+            rc = ::flock(fd_, LOCK_SH | LOCK_NB);
+        } while (rc != 0 && errno == EINTR);
+        if (rc != 0) return fail();
         return true;
     }
 

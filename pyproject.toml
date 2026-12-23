@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "rphand"
-version = "0.7.0"
+version = "0.8.0"
 description = "Python bindings for the rphand six-axis dexterous hand SDK"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -30,10 +30,11 @@ install.components = ["python"]
 # include takes precedence over exclude in scikit-build-core >=0.10.
 sdist.exclude = ["*"]
 sdist.include = [
-    "/pyproject.toml", "/CMakeLists.txt", "/VERSION", "/README.md", "/LICENSE*", "/NOTICE*", "/COPYING*",
+    "/pyproject.toml", "/CMakeLists.txt", "/VERSION", "/CHANGELOG.md", "/README.md", "/LICENSE*", "/NOTICE*", "/COPYING*", "/THIRD_PARTY_NOTICES.txt",
     "/build.sh", "/setup_python.sh", "/cmake/*.cmake", "/cmake/*.cmake.in",
-    "/include/rphand/*.hpp", "/src/*.cpp", "/src/rphand/*.cpp", "/src/rphand/*.hpp",
+    "/include/rphand/*.hpp", "/include/rphand/*.h", "/src/*.cpp", "/src/rphand/*.cpp", "/src/rphand/*.hpp",
     "/src/rphand/backends/*.cpp", "/src/rphand/backends/*.hpp",
+    "/tools/*.cpp",
     "/python/bindings.cpp", "/python/rphand/*.py", "/python/rphand/*.pyi", "/python/rphand/py.typed",
     "/examples/cpp/*.cpp", "/examples/cpp/*.hpp", "/examples/python/*.py",
     "/scripts/*.py",
@@ -47,6 +48,7 @@ sdist.include = [
 [tool.scikit-build.cmake.define]
 RPHAND_BUILD_PYTHON = "ON"
 RPHAND_BUILD_DEMO = "OFF"
+RPHAND_BUILD_CLI = "OFF"
 BUILD_SHARED_LIBS = "OFF"
 
 [tool.cibuildwheel]
