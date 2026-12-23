@@ -1,0 +1,100 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="RpHand.Studio.Views.Panels.FeedbackFramePanel">
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="6">
+    <!-- Toolbar -->
+    <WrapPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,4">
+      <ToggleButton x:Name="BtnCapture"
+                    Content="开始"
+                    MinWidth="72"
+                    HorizontalContentAlignment="Center"
+                    Margin="0,0,6,4"
+                    Classes="accent"
+                    IsCheckedChanged="OnCaptureToggled" />
+      <Button x:Name="BtnClear" Content="清空" Margin="0,0,4,4" Click="OnClearClick" />
+      <Button x:Name="BtnCopyHex" Content="复制 HEX" Margin="0,0,4,4" Click="OnCopyHexClick" />
+      <Button x:Name="BtnExportCsv" Content="导出 CSV" Margin="0,0,8,4" Click="OnExportCsvClick" />
+
+      <TextBlock x:Name="LblFilter" Text="帧类型:" VerticalAlignment="Center" Margin="0,0,4,4" />
+      <ComboBox x:Name="CmbCategory"
+                MinWidth="136"
+                Margin="0,0,8,4"
+                SelectedIndex="0"
+                SelectionChanged="OnCategoryChanged">
+        <ComboBoxItem Content="全部 (All)" Tag="ALL" />
+        <ComboBoxItem Content="RX 反馈帧 (0x05)" Tag="RX" />
+        <ComboBoxItem Content="TX 运动/控制帧" Tag="TX" />
+        <ComboBoxItem Content="SDO 读写帧" Tag="SDO" />
+        <ComboBoxItem Content="OTA 升级帧" Tag="OTA" />
+        <ComboBoxItem Content="异常/报警帧 (ERR)" Tag="ERR" />
+      </ComboBox>
+
+      <CheckBox x:Name="ChkAutoScroll"
+                Content="自动滚动"
+                IsChecked="True"
+                VerticalAlignment="Center"
+                Margin="0,0,10,4" />
+
+      <TextBlock x:Name="LblCaptureStatus"
+                 Text="已停止"
+                 Foreground="#64748B"
+                 FontWeight="SemiBold"
+                 VerticalAlignment="Center"
+                 Margin="0,0,0,4" />
+    </WrapPanel>
+
+    <!-- Stats line -->
+    <TextBlock x:Name="LblStats"
+               Grid.Row="1"
+               Text="无数据"
+               Foreground="#64748B"
+               FontSize="11.5"
+               Margin="0,0,0,4" />
+
+    <!-- Frame table -->
+    <DataGrid x:Name="FramesGrid"
+              Grid.Row="2"
+              Margin="0,0,0,6"
+              AutoGenerateColumns="False"
+              CanUserReorderColumns="False"
+              CanUserResizeColumns="True"
+              CanUserSortColumns="False"
+              GridLinesVisibility="All"
+              HeadersVisibility="Column"
+              SelectionMode="Single"
+              IsReadOnly="True"
+              SelectionChanged="OnFrameSelectionChanged">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="时间(ms)" Binding="{Binding TimestampMs}" Width="82" />
+        <DataGridTemplateColumn Header="方向" Width="54">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding Direction}"
+                         Foreground="{Binding DirectionBrush}"
+                         FontWeight="Bold"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="类型" Binding="{Binding FrameType}" Width="170" />
+        <DataGridTextColumn Header="长度" Binding="{Binding Length}" Width="56" />
+        <DataGridTextColumn Header="原始数据" Binding="{Binding RawHexPreview}" Width="*" />
+        <DataGridTextColumn Header="解析摘要" Binding="{Binding Summary}" Width="*" />
+      </DataGrid.Columns>
+    </DataGrid>
+
+    <!-- Bottom rev13 0x05 decoded frame inspector -->
+    <TextBox x:Name="TxtDetail"
+             Grid.Row="3"
+             Height="135"
+             IsReadOnly="True"
+             AcceptsReturn="True"
+             TextWrapping="NoWrap"
+             FontFamily="Cascadia Mono, Consolas, Liberation Mono, Monospace"
+             FontSize="11.5"
+             Text="选中一行可查看完整 HEX 与 rev13 0x05 逐轴解码详情"
+             ScrollViewer.VerticalScrollBarVisibility="Auto"
+             ScrollViewer.HorizontalScrollBarVisibility="Auto" />
+  </Grid>
+</UserControl>

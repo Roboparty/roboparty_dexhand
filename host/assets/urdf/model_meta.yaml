@@ -1,0 +1,51 @@
+# RP Hand Studio — 3D URDF Model Registry & Device Extension Metadata
+#
+# Adding a new dexterous hand model requires NO Python code changes:
+#   1. Place standard URDF + STL meshes under:
+#        assets/urdf/<MODEL_NAME>/right/hand.urdf (+ meshes/*.STL)
+#        assets/urdf/<MODEL_NAME>/left/hand.urdf  (+ meshes/*.STL)
+#   2. (Optional) Add an entry under `models:` below to override active joint
+#      ordering, drive mode, zero-pose calibration, root display orientation,
+#      or default shell color. If omitted, active joints are auto-discovered
+#      from non-mimic revolute joints and driven by URDF <limit> bounds.
+
+models:
+  DH116S:
+    # 模型来源: 参考资料/DH116S_URDF_MJCF_Files_RoboParty_2026_12_19 (2026-12-19 供应商最新准确参考模型)
+    # 以下针对旧版 URDF 添加的驱动模式 / 耦合系数 / 限幅补偿措施已全部注释，直接使用新版 URDF 原生参数：
+    # [已注释 - 旧模型补偿] 旧版 URDF 限位未标定(100.27°/80.21°)，曾改用 SDK 物理角驱动：
+    # drive_mode: sdk_angle
+    right:
+      urdf: right/hand.urdf
+      root_rotation_deg: [0.0, 0.0, 0.0]
+      # 使用 2026-12-19 供应商新版 DH116S-R000-A1.urdf 原生 CAD 零位与限位。
+    left:
+      urdf: left/hand.urdf
+      # Left URDF palm faces +Y and thumb points +X; rotate 180 deg around Z
+      # so palm faces camera (-Y) and thumb points left (-X) without mirroring.
+      root_rotation_deg: [0.0, 0.0, 180.0]
+      # 使用 2026-12-19 供应商新版 DH116S-L000-A1.urdf 原生 CAD 零位与限位。
+    active_joints:
+      - finger11
+      - finger12
+      - finger21
+      - finger31
+      - finger41
+      - finger51
+    # [已注释 - 旧模型补偿] 旧版 URDF <mimic> 系数不准，曾用 LHandPro 1.4.0 固定耦合比覆盖：
+    # Official LHandPro 1.4.0 (model_DH116S_model_config.yaml, identical STL meshes)
+    # distal coupling ratios paired with SDK physical angles (59 / 72 deg):
+    #   thumb distal  = 59 * 1.5708 = 92.68 deg (total thumb curl ~151.7 deg)
+    #   4-finger DIP  = 72 * 1.14   = 82.08 deg (total finger curl ~154.1 deg)
+    # mimic_override:
+    #   finger13: {multiplier: 1.5708, offset: 0.0}
+    #   finger22: {multiplier: 1.14, offset: 0.0}
+    #   finger32: {multiplier: 1.14, offset: 0.0}
+    #   finger42: {multiplier: 1.14, offset: 0.0}
+    #   finger52: {multiplier: 1.14, offset: 0.0}
+    # Replace URDF pure white (1,1,1) shell with studio metallic off-white for shading clarity;
+    # dark fingertip pads (e.g. rgba 0.2,0.2,0.2,1) keep their URDF color.
+    default_shell_color: "#E5EAED"
+    # [已注释 - 旧模型补偿] 曾因旧 mimic_override 超过 finger13 上限而关闭限幅；现恢复默认 clamp_mimic=true
+    # 遵循新版 URDF 原生 <limit> [0, upper]（同时避免线性拟合在 0 位出现轻微负值反折）：
+    # clamp_mimic: false

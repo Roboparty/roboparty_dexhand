@@ -1,0 +1,158 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="RpHand.Studio.Views.Dialogs.SettingsDialog"
+        Title="系统设置 — RP Hand Studio"
+        Width="600"
+        Height="560"
+        MinWidth="540"
+        MinHeight="460"
+        WindowStartupLocation="CenterOwner"
+        CanResize="True">
+
+  <Grid RowDefinitions="*,Auto" Margin="16">
+    <TabControl Grid.Row="0" x:Name="MainTabs">
+
+      <!-- Tab 1: UI & Appearance -->
+      <TabItem Header="界面与外观">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,10">
+          <StackPanel Spacing="12">
+            <Border Classes="CardBorder" Padding="14" CornerRadius="8" BorderThickness="1" BorderBrush="#3364748B">
+              <StackPanel Spacing="10">
+                <TextBlock Text="主题与语言（即时生效并保存）" FontWeight="SemiBold" FontSize="13.5" />
+                <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto">
+                  <TextBlock Grid.Row="0" Grid.Column="0" Text="界面主题:" VerticalAlignment="Center" Margin="0,6,10,6" />
+                  <ComboBox Grid.Row="0" Grid.Column="1" x:Name="CmbTheme" HorizontalAlignment="Stretch" Margin="0,6"
+                            SelectionChanged="OnThemeSelectionChanged" />
+
+                  <TextBlock Grid.Row="1" Grid.Column="0" Text="界面语言:" VerticalAlignment="Center" Margin="0,6,10,6" />
+                  <ComboBox Grid.Row="1" Grid.Column="1" x:Name="CmbLanguage" HorizontalAlignment="Stretch" Margin="0,6"
+                            SelectionChanged="OnLanguageSelectionChanged" />
+
+                  <CheckBox Grid.Row="2" Grid.Column="1" x:Name="ChkFrameLog" Margin="0,8,0,2"
+                            Content="启用通信帧日志（CAN-FD 报文输出到运行日志）" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- Tab 2: Communication & Motion -->
+      <TabItem Header="通信与运动">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,10">
+          <StackPanel Spacing="12">
+            <Border Classes="CardBorder" Padding="14" CornerRadius="8" BorderThickness="1" BorderBrush="#3364748B">
+              <StackPanel Spacing="10">
+                <TextBlock Text="本机默认 CAN-FD 通信参数" FontWeight="SemiBold" FontSize="13.5" />
+                <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto">
+                  <TextBlock Grid.Row="0" Grid.Column="0" Text="默认波特率:" VerticalAlignment="Center" Margin="0,5,10,5" />
+                  <ComboBox Grid.Row="0" Grid.Column="1" x:Name="CmbBaud" HorizontalAlignment="Stretch" Margin="0,5" />
+
+                  <TextBlock Grid.Row="1" Grid.Column="0" Text="CANFD 采样点:" VerticalAlignment="Center" Margin="0,5,10,5" />
+                  <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2" Margin="0,5">
+                    <ComboBox x:Name="CmbSamplePoint" HorizontalAlignment="Stretch" SelectionChanged="OnSamplePointChanged" />
+                    <TextBlock x:Name="LblSamplePointParsed" FontSize="11" Foreground="#64748B" />
+                  </StackPanel>
+
+                  <TextBlock Grid.Row="2" Grid.Column="0" Text="默认反馈频率:" VerticalAlignment="Center" Margin="0,5,10,5" />
+                  <ComboBox Grid.Row="2" Grid.Column="1" x:Name="CmbFeedbackRate" HorizontalAlignment="Stretch" Margin="0,5" />
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="CardBorder" Padding="14" CornerRadius="8" BorderThickness="1" BorderBrush="#3364748B">
+              <StackPanel Spacing="10">
+                <TextBlock Text="运动与安全保护" FontWeight="SemiBold" FontSize="13.5" />
+                <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                  <TextBlock Grid.Row="0" Grid.Column="0" Text="默认运动速度:" VerticalAlignment="Center" Margin="0,5,10,5" />
+                  <NumericUpDown Grid.Row="0" Grid.Column="1" x:Name="SpnDefaultSpeed"
+                                 Minimum="1" Maximum="20000" Increment="500" FormatString="0"
+                                 HorizontalAlignment="Left" Width="140" Margin="0,5" />
+
+                  <TextBlock Grid.Row="1" Grid.Column="0" Text="默认限流 (mA):" VerticalAlignment="Center" Margin="0,5,10,5" />
+                  <NumericUpDown Grid.Row="1" Grid.Column="1" x:Name="SpnDefaultCurrent"
+                                 Minimum="0" Maximum="5000" Increment="50" FormatString="0"
+                                 HorizontalAlignment="Left" Width="140" Margin="0,5" />
+
+                  <CheckBox Grid.Row="2" Grid.Column="1" x:Name="ChkAngleConversion" Margin="0,8,0,2"
+                            Content="开启四指二次连杆角度换算 (Angle Conversion)" />
+
+                  <CheckBox Grid.Row="3" Grid.Column="1" x:Name="ChkSafeCurrent" Margin="0,4,0,2"
+                            Content="开启驱动器安全电流保护 (P40.32 Safe Current Limit)" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <!-- Tab 3: Online Drive SDO Config -->
+      <TabItem Header="驱动器 SDO 在线配置">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,10">
+          <StackPanel Spacing="12">
+            <Border Classes="CardBorder" Padding="14" CornerRadius="8" BorderThickness="1" BorderBrush="#3364748B">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Grid.Column="0" Text="驱动器通信与回零参数 (SDO 在线读写)"
+                             FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" x:Name="BtnReadDrive" Content="读取当前参数"
+                          Classes="PrimaryBtn" Click="OnReadDriveClick" />
+                </Grid>
+
+                <TextBlock x:Name="LblDriveSummary" FontSize="12" TextWrapping="Wrap" Foreground="#64748B" />
+
+                <!-- Node ID Write -->
+                <Border Padding="10" CornerRadius="6" BorderThickness="1" BorderBrush="#2664748B">
+                  <Grid ColumnDefinitions="145,*,Auto,Auto">
+                    <TextBlock Grid.Column="0" Text="Node ID (P50.16):" VerticalAlignment="Center" />
+                    <NumericUpDown Grid.Column="1" x:Name="SpnDriveNodeId" Minimum="1" Maximum="127" Increment="1"
+                                   MinWidth="96" FormatString="0" Value="1" Margin="0,0,10,0" />
+                    <CheckBox Grid.Column="2" x:Name="ChkSaveNodeEeprom" Content="存 EEPROM" IsChecked="True"
+                              VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <Button Grid.Column="3" x:Name="BtnWriteNodeId" Content="写入节点号"
+                            Classes="WarningBtn" Click="OnWriteNodeIdClick" />
+                  </Grid>
+                </Border>
+
+                <!-- Baudrate Write -->
+                <Border Padding="10" CornerRadius="6" BorderThickness="1" BorderBrush="#2664748B">
+                  <Grid ColumnDefinitions="145,*,Auto,Auto">
+                    <TextBlock Grid.Column="0" Text="波特率 (P50.17/18):" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" x:Name="CmbDriveBaud" HorizontalAlignment="Stretch" Margin="0,0,10,0" />
+                    <CheckBox Grid.Column="2" x:Name="ChkSaveBaudEeprom" Content="存 EEPROM" IsChecked="True"
+                              VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <Button Grid.Column="3" x:Name="BtnWriteBaud" Content="写入波特率"
+                            Classes="WarningBtn" Click="OnWriteBaudClick" />
+                  </Grid>
+                </Border>
+
+                <!-- Homing Current Write -->
+                <Border Padding="10" CornerRadius="6" BorderThickness="1" BorderBrush="#2664748B">
+                  <Grid ColumnDefinitions="145,*,Auto,Auto">
+                    <TextBlock Grid.Column="0" Text="回零电流 (P32.17):" VerticalAlignment="Center" />
+                    <NumericUpDown Grid.Column="1" x:Name="SpnHomingCurrent" Minimum="10" Maximum="200" Increment="5"
+                                   MinWidth="96" FormatString="0" Value="100" Margin="0,0,10,0" />
+                    <CheckBox Grid.Column="2" x:Name="ChkSaveHomingEeprom" Content="存 EEPROM" IsChecked="False"
+                              VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <Button Grid.Column="3" x:Name="BtnWriteHomingCurrent" Content="写入回零电流"
+                            Classes="SuccessBtn" Click="OnWriteHomingCurrentClick" />
+                  </Grid>
+                </Border>
+
+                <TextBlock x:Name="LblDriveOpStatus" FontSize="11.5" TextWrapping="Wrap" Foreground="#64748B" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+    </TabControl>
+
+    <!-- Bottom Action Bar -->
+    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button x:Name="BtnSaveClose" Content="保存并关闭" Classes="PrimaryBtn" MinWidth="104" IsDefault="True"
+              Click="OnSaveAndCloseClick" />
+      <Button x:Name="BtnCancel" Content="取消" MinWidth="84" IsCancel="True" Click="OnCancelClick" />
+    </StackPanel>
+  </Grid>
+</Window>

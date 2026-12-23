@@ -1,0 +1,420 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Base Window & Typography -->
+  <Style Selector="Window">
+    <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="FontSize" Value="12.5" />
+  </Style>
+
+  <!-- Ribbon Containers & Group Cards -->
+  <Style Selector="Border.RibbonGroup">
+    <Setter Property="Background" Value="{DynamicResource RibbonGroupBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="7,4,7,3" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+  </Style>
+
+  <Style Selector="TextBlock.RibbonGroupTitle">
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="0,2,0,0" />
+  </Style>
+
+  <Style Selector="Border.CardBorder">
+    <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+
+  <Style Selector="Border.StatusBadge">
+    <Setter Property="Background" Value="{DynamicResource StatusBadgeBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource StatusBadgeBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="8,2" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- Ribbon Buttons (Compact Industrial Look) -->
+  <Style Selector="Button.RibbonBtn">
+    <Setter Property="Background" Value="{DynamicResource ButtonBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="Padding" Value="9,4" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.RibbonBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ButtonHoverBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource ButtonHoverBorderBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ButtonHoverFgBrush}" />
+  </Style>
+  <Style Selector="Button.RibbonBtn:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ButtonPressedBgBrush}" />
+  </Style>
+  <Style Selector="Button.RibbonBtn:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ButtonDisabledBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ButtonDisabledFgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+  </Style>
+
+  <!-- Primary Action Button -->
+  <Style Selector="Button.PrimaryBtn">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="Padding" Value="10,5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.PrimaryBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+  </Style>
+  <Style Selector="Button.PrimaryBtn:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+  <Style Selector="Button.PrimaryBtn:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentDisabledBrush}" />
+    <Setter Property="Foreground" Value="#E2E8F0" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentDisabledBrush}" />
+  </Style>
+
+  <!-- Success Action Button -->
+  <Style Selector="Button.SuccessBtn">
+    <Setter Property="Background" Value="{DynamicResource SuccessBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SuccessBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="Padding" Value="10,5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.SuccessBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource SuccessHoverBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="{DynamicResource SuccessBorderBrush}" />
+  </Style>
+  <Style Selector="Button.SuccessBtn:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
+
+  <!-- Warning Action Button -->
+  <Style Selector="Button.WarningBtn">
+    <Setter Property="Background" Value="{DynamicResource WarningBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WarningBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="Padding" Value="10,5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.WarningBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource WarningHoverBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WarningBorderBrush}" />
+  </Style>
+  <Style Selector="Button.WarningBtn:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Opacity" Value="0.55" />
+  </Style>
+
+  <!-- Emergency Stop (E-Stop) Button -->
+  <Style Selector="Button.EStopBtn">
+    <Setter Property="Background" Value="{DynamicResource DangerBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DangerBorderBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="CornerRadius" Value="7" />
+    <Setter Property="Padding" Value="14,6" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="ExtraBold" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.EStopBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource DangerHoverBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DangerBorderBrush}" />
+  </Style>
+  <Style Selector="Button.EStopBtn.active">
+    <Setter Property="Background" Value="{DynamicResource DangerActiveBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DangerActiveBorderBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+  <Style Selector="Button.EStopBtn.active:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="#991B1B" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DangerActiveBorderBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+  </Style>
+
+  <!-- ToggleButton inside Ribbon -->
+  <Style Selector="ToggleButton.RibbonToggle">
+    <Setter Property="Background" Value="{DynamicResource ButtonBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="Padding" Value="9,4" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ToggleButton.RibbonToggle:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="#FFFFFF" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+  </Style>
+
+  <!-- Top Ribbon TabControl -->
+  <Style Selector="TabControl#RibbonTabs">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="TabControl#RibbonTabs TabItem">
+    <Setter Property="Background" Value="{DynamicResource RibbonTabBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource RibbonTabForegroundBrush}" />
+    <Setter Property="Padding" Value="14,4" />
+    <Setter Property="Margin" Value="0,0,3,0" />
+    <Setter Property="MinHeight" Value="26" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="CornerRadius" Value="5,5,0,0" />
+  </Style>
+  <Style Selector="TabControl#RibbonTabs TabItem:selected">
+    <Setter Property="Background" Value="{DynamicResource RibbonTabSelectedBg}" />
+    <Setter Property="Foreground" Value="{DynamicResource RibbonTabSelectedFg}" />
+  </Style>
+  <Style Selector="TabControl#RibbonTabs TabItem:pointerover:not(:selected)">
+    <Setter Property="Background" Value="{DynamicResource RibbonTabHoverBg}" />
+    <Setter Property="Foreground" Value="{DynamicResource RibbonTabHoverFg}" />
+  </Style>
+
+  <!-- Workspace Dock-Replacement TabControl -->
+  <Style Selector="TabControl.WorkspaceTabs">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+  </Style>
+  <Style Selector="TabControl.WorkspaceTabs TabItem">
+    <Setter Property="Background" Value="{DynamicResource WorkspaceTabBg}" />
+    <Setter Property="Foreground" Value="{DynamicResource WorkspaceTabFg}" />
+    <Setter Property="Padding" Value="11,4" />
+    <Setter Property="Margin" Value="0,0,2,0" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="CornerRadius" Value="4,4,0,0" />
+  </Style>
+  <Style Selector="TabControl.WorkspaceTabs TabItem:selected">
+    <Setter Property="Background" Value="{DynamicResource WorkspaceTabSelectedBg}" />
+    <Setter Property="Foreground" Value="{DynamicResource WorkspaceTabSelectedFg}" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+
+  <!-- GridSplitter -->
+  <Style Selector="GridSplitter">
+    <Setter Property="Background" Value="{DynamicResource SplitterBrush}" />
+  </Style>
+  <Style Selector="GridSplitter:pointerover">
+    <Setter Property="Background" Value="{DynamicResource SplitterHoverBrush}" />
+  </Style>
+
+  <!-- Compact ComboBox in Ribbon -->
+  <Style Selector="ComboBox.RibbonCombo">
+    <Setter Property="MinHeight" Value="27" />
+    <Setter Property="Padding" Value="8,3" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <!-- Compact Industrial ButtonSpinner & NumericUpDown -->
+  <!-- Replaces FluentTheme's oversized horizontal spinner buttons (~64px+) with a crisp 20px -->
+  <!-- vertical up/down stepper so 4-5 digit values (e.g. 10000 / 20000) are never truncated. -->
+  <Style Selector="RepeatButton.CompactSpinnerBtn">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="RepeatButton.CompactSpinnerBtn:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource ButtonHoverFgBrush}" />
+  </Style>
+  <Style Selector="RepeatButton.CompactSpinnerBtn:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ButtonHoverBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ButtonHoverFgBrush}" />
+  </Style>
+  <Style Selector="RepeatButton.CompactSpinnerBtn:pressed">
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="RepeatButton.CompactSpinnerBtn:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ButtonPressedBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="RepeatButton.CompactSpinnerBtn:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource ButtonDisabledFgBrush}" />
+  </Style>
+  <Style Selector="RepeatButton.CompactSpinnerBtn:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource ButtonDisabledFgBrush}" />
+  </Style>
+
+  <Style Selector="ButtonSpinner">
+    <Setter Property="Background" Value="{DynamicResource InputBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="MinWidth" Value="72" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="ButtonSpinner">
+        <DataValidationErrors>
+          <Border x:Name="PART_RootBorder"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  ClipToBounds="True">
+            <DockPanel LastChildFill="True">
+              <Border x:Name="PART_SpinnerBorder"
+                      DockPanel.Dock="Right"
+                      Width="20"
+                      IsVisible="{TemplateBinding ShowButtonSpinner}"
+                      BorderBrush="{DynamicResource BorderSubtleBrush}"
+                      BorderThickness="1,0,0,0"
+                      Background="{DynamicResource SurfaceAltBrush}">
+                <Grid RowDefinitions="*,1,*">
+                  <RepeatButton x:Name="PART_IncreaseButton"
+                                Grid.Row="0"
+                                Classes="CompactSpinnerBtn"
+                                Focusable="False"
+                                IsTabStop="False">
+                    <Path Data="M 0,3.5 L 3.5,0 L 7,3.5"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RepeatButton}}"
+                          StrokeThickness="1.35"
+                          StrokeLineCap="Round"
+                          StrokeJoin="Round"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center" />
+                  </RepeatButton>
+                  <Border Grid.Row="1"
+                          Background="{DynamicResource BorderSubtleBrush}" />
+                  <RepeatButton x:Name="PART_DecreaseButton"
+                                Grid.Row="2"
+                                Classes="CompactSpinnerBtn"
+                                Focusable="False"
+                                IsTabStop="False">
+                    <Path Data="M 0,0 L 3.5,3.5 L 7,0"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RepeatButton}}"
+                          StrokeThickness="1.35"
+                          StrokeLineCap="Round"
+                          StrokeJoin="Round"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center" />
+                  </RepeatButton>
+                </Grid>
+              </Border>
+
+              <ContentPresenter x:Name="PART_ContentPresenter"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Padding="{TemplateBinding Padding}" />
+            </DockPanel>
+          </Border>
+        </DataValidationErrors>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ButtonSpinner[ButtonSpinnerLocation=Left] /template/ Border#PART_SpinnerBorder">
+    <Setter Property="DockPanel.Dock" Value="Left" />
+    <Setter Property="BorderThickness" Value="0,0,1,0" />
+  </Style>
+
+  <Style Selector="NumericUpDown">
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="MinWidth" Value="76" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Liberation Mono, Monospace" />
+    <Setter Property="Background" Value="{DynamicResource InputBgBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="NumericUpDown /template/ ButtonSpinner#PART_Spinner">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="NumericUpDown:pointerover /template/ ButtonSpinner#PART_Spinner">
+    <Setter Property="BorderBrush" Value="{DynamicResource ButtonHoverBorderBrush}" />
+  </Style>
+  <Style Selector="NumericUpDown:focus-within /template/ ButtonSpinner#PART_Spinner">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+  </Style>
+  <Style Selector="NumericUpDown:disabled">
+    <Setter Property="Foreground" Value="{DynamicResource ButtonDisabledFgBrush}" />
+  </Style>
+  <Style Selector="NumericUpDown:disabled /template/ ButtonSpinner#PART_Spinner">
+    <Setter Property="Background" Value="{DynamicResource ButtonDisabledBgBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+  </Style>
+  <Style Selector="NumericUpDown /template/ TextBox#PART_TextBox">
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Margin" Value="0" />
+    <Setter Property="Padding" Value="6,2,4,2" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="NumericUpDown /template/ TextBox#PART_TextBox /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="NumericUpDown /template/ TextBox#PART_TextBox:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+  <Style Selector="NumericUpDown /template/ TextBox#PART_TextBox:focus /template/ Border#PART_BorderElement">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+</Styles>

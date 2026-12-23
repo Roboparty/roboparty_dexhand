@@ -1,0 +1,187 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="RpHand.Studio.Views.Dialogs.BusHealthDialog"
+        Title="CAN-FD 总线健康体检与压测验收 (UI-52) — RP Hand Studio"
+        Width="980"
+        Height="680"
+        MinWidth="820"
+        MinHeight="560"
+        WindowStartupLocation="CenterOwner"
+        CanResize="True">
+
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" Margin="14">
+
+    <!-- 1. Environment Header Banner -->
+    <Border Grid.Row="0" Classes="CardBorder" Padding="12" CornerRadius="8" BorderThickness="1" BorderBrush="#3364748B" Margin="0,0,0,8">
+      <StackPanel Spacing="4">
+        <TextBlock x:Name="LblEnvPrimary" Text="--" FontWeight="Bold" FontSize="13" TextWrapping="Wrap" />
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Grid.Column="0" Text="● 只读诊断：不上使能、不触发任何运动"
+                     Foreground="#059669" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" x:Name="LblConnBadge" Text="● 未连接"
+                     FontWeight="Bold" FontSize="12" VerticalAlignment="Center" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- 2. Top Config & Action Bar -->
+    <Border Grid.Row="1" Classes="CardBorder" Padding="10" CornerRadius="8" BorderThickness="1" BorderBrush="#3364748B" Margin="0,0,0,8">
+      <StackPanel Spacing="8">
+        <Grid ColumnDefinitions="Auto,110,Auto,100,Auto,*">
+          <TextBlock Grid.Column="0" Text="SDO 探测次数:" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <ComboBox Grid.Column="1" x:Name="CmbProbeCount" HorizontalAlignment="Stretch" Margin="0,0,12,0" />
+
+          <TextBlock Grid.Column="2" Text="采样窗口:" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <ComboBox Grid.Column="3" x:Name="CmbCaptureWindow" HorizontalAlignment="Stretch" Margin="0,0,12,0" />
+
+          <TextBlock Grid.Column="4" Text="SDO 探测目标:" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <ComboBox Grid.Column="5" x:Name="CmbSdoTarget" HorizontalAlignment="Stretch" />
+        </Grid>
+
+        <WrapPanel Orientation="Horizontal">
+          <Button x:Name="BtnStartDiag" Content="开始一键体检" Classes="PrimaryBtn" MinWidth="120"
+                  Margin="0,0,8,4"
+                  Click="OnStartDiagnosticsClick" />
+          <Button x:Name="BtnStopDiag" Content="停止" Classes="WarningBtn" MinWidth="76" IsEnabled="False"
+                  Margin="0,0,8,4"
+                  Click="OnStopDiagnosticsClick" />
+          <Button x:Name="BtnResetCounters" Content="重置会话累计计数" Margin="0,0,10,4" Click="OnResetCountersClick" />
+          <TextBlock x:Name="LblPhaseStatus" Text="待机就绪" VerticalAlignment="Center" Margin="0,0,0,4"
+                     FontSize="12" Foreground="#64748B" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- 3. Acceptance Verdict Banner + Progress Bar -->
+    <StackPanel Grid.Row="2" Spacing="6" Margin="0,0,0,8">
+      <Grid ColumnDefinitions="3*,*">
+        <Border Grid.Column="0" x:Name="BdgVerdict" CornerRadius="6" Padding="12,8" Margin="0,0,10,0"
+                Background="#475569" BorderThickness="1" BorderBrush="#334155">
+          <StackPanel Spacing="4">
+            <TextBlock x:Name="LblVerdictMain" Text="IDLE — 待机：点击「开始一键体检」执行只读 SDO RTT 与反馈流质量验收"
+                       FontWeight="Bold" FontSize="12.5" Foreground="White" TextWrapping="Wrap" />
+            <StackPanel x:Name="PnlVerdictReasons" Spacing="2" />
+          </StackPanel>
+        </Border>
+
+        <ProgressBar Grid.Column="1" x:Name="PrgDiag" Minimum="0" Maximum="100" Value="0"
+                     Height="28" VerticalAlignment="Center" ShowProgressText="True" />
+      </Grid>
+    </StackPanel>
+
+    <!-- 4. Three KPI Summary Cards (3-column Grid) -->
+    <Grid Grid.Row="3" ColumnDefinitions="*,*,*" Margin="0,0,0,8">
+
+      <!-- Card 1: SDO RTT Latency -->
+      <Border Grid.Column="0" Classes="CardBorder" Padding="12" CornerRadius="8" BorderThickness="1" BorderBrush="#3364748B" Margin="0,0,6,0">
+        <StackPanel Spacing="6">
+          <TextBlock Text="SDO 往返延迟 (RTT)" FontWeight="Bold" FontSize="13" />
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="成功 / 总数 / 失败:" FontSize="12" Margin="0,2,8,2" />
+            <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ValSdoOkErr" Text="--" FontSize="12" HorizontalAlignment="Right" FontFamily="Consolas, Menlo, Monaco, monospace" Margin="0,2" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Min / Mean (ms):" FontSize="12" Margin="0,2,8,2" />
+            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="ValSdoMinMean" Text="--" FontSize="12" HorizontalAlignment="Right" FontFamily="Consolas, Menlo, Monaco, monospace" Margin="0,2" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="P50 中位延迟 (ms):" FontSize="12" FontWeight="SemiBold" Margin="0,2,8,2" />
+            <TextBlock Grid.Row="2" Grid.Column="1" x:Name="ValSdoP50" Text="--" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" FontFamily="Consolas, Menlo, Monaco, monospace" Margin="0,2" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="P95 延迟 (ms):" FontSize="12" Margin="0,2,8,2" />
+            <TextBlock Grid.Row="3" Grid.Column="1" x:Name="ValSdoP95" Text="--" FontSize="12" HorizontalAlignment="Right" FontFamily="Consolas, Menlo, Monaco, monospace" Margin="0,2" />
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="P99 尾延迟 (ms):" FontSize="12" FontWeight="SemiBold" Margin="0,2,8,2" />
+            <TextBlock Grid.Row="4" Grid.Column="1" x:Name="ValSdoP99" Text="--" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" FontFamily="Consolas, Menlo, Monaco, monospace" Margin="0,2" />
+
+            <TextBlock Grid.Row="5" Grid.Column="0" Text="Max 峰值 (ms):" FontSize="12" Margin="0,2,8,2" />
+            <TextBlock Grid.Row="5" Grid.Column="1" x:Name="ValSdoMax" Text="--" FontSize="12" HorizontalAlignment="Right" FontFamily="Consolas, Menlo, Monaco, monospace" Margin="0,2" />
+
+            <TextBlock Grid.Row="6" Grid.Column="0" Text="Abort 码统计:" FontSize="12" Margin="0,2,8,2" />
+            <TextBlock Grid.Row="6" Grid.Column="1" x:Name="ValSdoAborts" Text="--" FontSize="11.5" HorizontalAlignment="Right" TextWrapping="Wrap" FontFamily="Consolas, Menlo, Monaco, monospace" Margin="0,2" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Card 2: Feedback Stream Quality -->
+      <Border Grid.Column="1" Classes="CardBorder" Padding="12" CornerRadius="8" BorderThickness="1" BorderBrush="#3364748B" Margin="3,0">
+        <StackPanel Spacing="6">
+          <TextBlock Text="实时反馈流质量" FontWeight="Bold" FontSize="13" />
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="预期 / 实测频率:" FontSize="12" Margin="0,2,8,2" />
+            <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ValFbHz" Text="--" FontSize="12" HorizontalAlignment="Right" FontFamily="Consolas, Menlo, Monaco, monospace" Margin="0,2" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="收帧 / 预期帧:" FontSize="12" Margin="0,2,8,2" />
+            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="ValFbFrames" Text="--" FontSize="12" HorizontalAlignment="Right" FontFamily="Consolas, Menlo, Monaco, monospace" Margin="0,2" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="丢帧 / 丢帧率:" FontSize="12" FontWeight="SemiBold" Margin="0,2,8,2" />
+            <TextBlock Grid.Row="2" Grid.Column="1" x:Name="ValFbDrop" Text="--" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" FontFamily="Consolas, Menlo, Monaco, monospace" Margin="0,2" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="间隔 Mean / P50 (ms):" FontSize="12" Margin="0,2,8,2" />
+            <TextBlock Grid.Row="3" Grid.Column="1" x:Name="ValFbIvP50" Text="--" FontSize="12" HorizontalAlignment="Right" FontFamily="Consolas, Menlo, Monaco, monospace" Margin="0,2" />
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="间隔 P95 / P99 (ms):" FontSize="12" Margin="0,2,8,2" />
+            <TextBlock Grid.Row="4" Grid.Column="1" x:Name="ValFbIvP95P99" Text="--" FontSize="12" HorizontalAlignment="Right" FontFamily="Consolas, Menlo, Monaco, monospace" Margin="0,2" />
+
+            <TextBlock Grid.Row="5" Grid.Column="0" Text="抖动 Jitter std (ms):" FontSize="12" FontWeight="SemiBold" Margin="0,2,8,2" />
+            <TextBlock Grid.Row="5" Grid.Column="1" x:Name="ValFbJitter" Text="--" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" FontFamily="Consolas, Menlo, Monaco, monospace" Margin="0,2" />
+
+            <TextBlock Grid.Row="6" Grid.Column="0" Text="超时空洞 (>3T):" FontSize="12" FontWeight="SemiBold" Margin="0,2,8,2" />
+            <TextBlock Grid.Row="6" Grid.Column="1" x:Name="ValFbStale" Text="--" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" FontFamily="Consolas, Menlo, Monaco, monospace" Margin="0,2" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Card 3: Bus & Axis Errors -->
+      <Border Grid.Column="2" Classes="CardBorder" Padding="12" CornerRadius="8" BorderThickness="1" BorderBrush="#3364748B" Margin="6,0,0,0">
+        <StackPanel Spacing="6">
+          <TextBlock Text="总线错误与硬件故障" FontWeight="Bold" FontSize="13" />
+          <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="会话累计 TX 错误:" FontSize="12" Margin="0,3,8,3" />
+            <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ValErrTx" Text="--" FontSize="12" HorizontalAlignment="Right" FontFamily="Consolas, Menlo, Monaco, monospace" Margin="0,3" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="SDO 错误 (本轮/会话):" FontSize="12" Margin="0,3,8,3" />
+            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="ValErrSdo" Text="--" FontSize="12" HorizontalAlignment="Right" FontFamily="Consolas, Menlo, Monaco, monospace" Margin="0,3" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="断联事件 (本轮/会话):" FontSize="12" FontWeight="SemiBold" Margin="0,3,8,3" />
+            <TextBlock Grid.Row="2" Grid.Column="1" x:Name="ValErrLinkLoss" Text="--" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" FontFamily="Consolas, Menlo, Monaco, monospace" Margin="0,3" />
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="累计收帧 / 批次:" FontSize="12" Margin="0,3,8,3" />
+            <TextBlock Grid.Row="3" Grid.Column="1" x:Name="ValErrRxTotal" Text="--" FontSize="12" HorizontalAlignment="Right" FontFamily="Consolas, Menlo, Monaco, monospace" Margin="0,3" />
+
+            <TextBlock Grid.Row="4" Grid.Column="0" Text="当前各轴报警码:" FontSize="12" Margin="0,3,8,3" VerticalAlignment="Top" />
+            <TextBlock Grid.Row="4" Grid.Column="1" x:Name="ValErrFaults" Text="--" FontSize="11.5" HorizontalAlignment="Right" TextWrapping="Wrap" Margin="0,3" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- 5. Markdown Report Preview -->
+    <Border Grid.Row="4" Classes="CardBorder" Padding="10" CornerRadius="8" BorderThickness="1" BorderBrush="#3364748B">
+      <Grid RowDefinitions="Auto,*">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto,Auto" Margin="0,0,0,6">
+          <TextBlock Grid.Column="0" x:Name="LblExportHint"
+                     Text="验收报告预览 (Markdown) — 体检完成后可复制或导出 .md / .csv / .json"
+                     FontSize="11.5" Foreground="#64748B" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
+          <Button Grid.Column="1" x:Name="BtnCopyMd" Content="复制 Markdown" IsEnabled="False" Margin="0,0,6,0"
+                  Click="OnCopyMarkdownClick" />
+          <Button Grid.Column="2" x:Name="BtnExportMd" Content="导出 .md" IsEnabled="False" Margin="0,0,6,0"
+                  Click="OnExportMarkdownClick" />
+          <Button Grid.Column="3" x:Name="BtnExportCsv" Content="导出 .csv" IsEnabled="False" Margin="0,0,6,0"
+                  Click="OnExportCsvClick" />
+          <Button Grid.Column="4" x:Name="BtnExportJson" Content="导出 .json" IsEnabled="False"
+                  Click="OnExportJsonClick" />
+        </Grid>
+
+        <TextBox Grid.Row="1" x:Name="TxtReportPreview" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                 FontFamily="Consolas, Menlo, Monaco, monospace" FontSize="11.5"
+                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 Watermark="点击「开始一键体检」运行 SDO 往返延迟压测与实时反馈流稳定性评估..." />
+      </Grid>
+    </Border>
+
+    <!-- 6. Bottom Close Bar -->
+    <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+      <Button x:Name="BtnClose" Content="关闭" MinWidth="90" Click="OnCloseClick" />
+    </StackPanel>
+  </Grid>
+</Window>

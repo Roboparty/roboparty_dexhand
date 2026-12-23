@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>RpHand.Native</RootNamespace>
+    <AssemblyName>RpHand.Native</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <!-- Zero external NuGet dependencies by compliance policy -->
+</Project>

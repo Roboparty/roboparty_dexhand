@@ -1,0 +1,91 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>RpHand.Studio</RootNamespace>
+    <AssemblyName>RPHandStudio</AssemblyName>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationIcon>..\..\assets\rphand.ico</ApplicationIcon>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);NU1510</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RpHand.Core\RpHand.Core.csproj" />
+    <ProjectReference Include="..\RpHand.Native\RpHand.Native.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Strictly MIT-licensed Avalonia Core & Ecosystem packages (Zero Avalonia Accelerate / commercial packages) -->
+    <PackageReference Include="Avalonia" Version="11.2.7" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.7" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.7" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.7" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.2.7" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="ScottPlot.Avalonia" Version="5.0.55" />
+    <PackageReference Include="Silk.NET.OpenGL" Version="2.22.0" />
+    <PackageReference Include="Silk.NET.OpenGLES" Version="2.22.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="..\..\assets\rphand.ico" Link="Assets\rphand.ico" />
+  </ItemGroup>
+
+  <!-- Copy clean assets, vision sidecar, notices, and rphand_c.dll to output directory -->
+  <ItemGroup>
+    <Content Include="..\..\assets\**" CopyToOutputDirectory="PreserveNewest" LinkBase="assets" />
+    <Content Include="..\..\tools\vision_sidecar.py" CopyToOutputDirectory="PreserveNewest" Link="tools\vision_sidecar.py" />
+    <!-- Monorepo SDK Python vision helpers (preferred), with legacy sibling fallback -->
+    <Content Include="..\..\..\python\rphand\kinematics.py"
+             Condition="Exists('..\..\..\python\rphand\kinematics.py')"
+             CopyToOutputDirectory="PreserveNewest"
+             Link="tools\rphand_vision\kinematics.py" />
+    <Content Include="..\..\..\repository\roboparty_dexhand\python\rphand\kinematics.py"
+             Condition="!Exists('..\..\..\python\rphand\kinematics.py') And Exists('..\..\..\repository\roboparty_dexhand\python\rphand\kinematics.py')"
+             CopyToOutputDirectory="PreserveNewest"
+             Link="tools\rphand_vision\kinematics.py" />
+    <Content Include="..\..\..\python\rphand\retarget.py"
+             Condition="Exists('..\..\..\python\rphand\retarget.py')"
+             CopyToOutputDirectory="PreserveNewest"
+             Link="tools\rphand_vision\retarget.py" />
+    <Content Include="..\..\..\repository\roboparty_dexhand\python\rphand\retarget.py"
+             Condition="!Exists('..\..\..\python\rphand\retarget.py') And Exists('..\..\..\repository\roboparty_dexhand\python\rphand\retarget.py')"
+             CopyToOutputDirectory="PreserveNewest"
+             Link="tools\rphand_vision\retarget.py" />
+    <Content Include="..\..\VERSION"
+             Condition="Exists('..\..\VERSION')"
+             CopyToOutputDirectory="PreserveNewest"
+             Link="VERSION" />
+    <Content Include="..\..\THIRD_PARTY_NOTICES.txt"
+             Condition="Exists('..\..\THIRD_PARTY_NOTICES.txt')"
+             CopyToOutputDirectory="PreserveNewest"
+             Link="THIRD_PARTY_NOTICES.txt" />
+    <!-- Monorepo SDK native C ABI library (preferred), with legacy sibling fallback -->
+    <Content Include="..\..\..\build\rphand_c.dll"
+             Condition="Exists('..\..\..\build\rphand_c.dll') And !$(RuntimeIdentifier.StartsWith('linux'))"
+             CopyToOutputDirectory="PreserveNewest"
+             Link="rphand_c.dll" />
+    <Content Include="..\..\..\build\Release\rphand_c.dll"
+             Condition="!Exists('..\..\..\build\rphand_c.dll') And Exists('..\..\..\build\Release\rphand_c.dll') And !$(RuntimeIdentifier.StartsWith('linux'))"
+             CopyToOutputDirectory="PreserveNewest"
+             Link="rphand_c.dll" />
+    <Content Include="..\..\..\repository\roboparty_dexhand\build\rphand_c.dll"
+             Condition="!Exists('..\..\..\build\rphand_c.dll') And !Exists('..\..\..\build\Release\rphand_c.dll') And Exists('..\..\..\repository\roboparty_dexhand\build\rphand_c.dll') And !$(RuntimeIdentifier.StartsWith('linux'))"
+             CopyToOutputDirectory="PreserveNewest"
+             Link="rphand_c.dll" />
+    <Content Include="..\..\..\build\librphand_c.so"
+             Condition="Exists('..\..\..\build\librphand_c.so') And !$(RuntimeIdentifier.StartsWith('win'))"
+             CopyToOutputDirectory="PreserveNewest"
+             Link="librphand_c.so" />
+    <Content Include="..\..\..\build\Release\librphand_c.so"
+             Condition="!Exists('..\..\..\build\librphand_c.so') And Exists('..\..\..\build\Release\librphand_c.so') And !$(RuntimeIdentifier.StartsWith('win'))"
+             CopyToOutputDirectory="PreserveNewest"
+             Link="librphand_c.so" />
+    <Content Include="..\..\..\repository\roboparty_dexhand\build\librphand_c.so"
+             Condition="!Exists('..\..\..\build\librphand_c.so') And !Exists('..\..\..\build\Release\librphand_c.so') And Exists('..\..\..\repository\roboparty_dexhand\build\librphand_c.so') And !$(RuntimeIdentifier.StartsWith('win'))"
+             CopyToOutputDirectory="PreserveNewest"
+             Link="librphand_c.so" />
+  </ItemGroup>
+</Project>

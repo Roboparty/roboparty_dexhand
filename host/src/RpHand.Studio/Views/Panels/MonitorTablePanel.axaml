@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="RpHand.Studio.Views.Panels.MonitorTablePanel">
+  <Grid Margin="6">
+    <DataGrid x:Name="MonitorGrid"
+              AutoGenerateColumns="False"
+              CanUserReorderColumns="False"
+              CanUserResizeColumns="True"
+              CanUserSortColumns="False"
+              GridLinesVisibility="All"
+              HeadersVisibility="Column"
+              SelectionMode="Single"
+              IsReadOnly="True"
+              SelectionChanged="OnMonitorSelectionChanged">
+      <DataGrid.ContextMenu>
+        <ContextMenu x:Name="RowContextMenu" Opening="OnContextMenuOpening" />
+      </DataGrid.ContextMenu>
+      <DataGrid.Columns>
+        <DataGridTemplateColumn Header="关节" Width="132">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding AxisLabel}"
+                         Foreground="{Binding AxisBrush}"
+                         FontWeight="Bold"
+                         VerticalAlignment="Center"
+                         Margin="6,2" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <DataGridTemplateColumn Header="位置" Width="76">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding PositionText}"
+                         ToolTip.Tip="{Binding PositionTooltip}"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center"
+                         FontFamily="Cascadia Mono, Consolas, Liberation Mono, Monospace" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <DataGridTextColumn Header="角度 (°)" Binding="{Binding AngleText}" Width="78" />
+        <DataGridTextColumn Header="速度" Binding="{Binding VelocityText}" Width="72" />
+        <DataGridTextColumn Header="电流 (mA)" Binding="{Binding CurrentText}" Width="84" />
+
+        <DataGridTemplateColumn Header="状态" Width="110">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding StateText}"
+                         Foreground="{Binding StateBrush}"
+                         ToolTip.Tip="{Binding StateTooltip}"
+                         FontWeight="SemiBold"
+                         HorizontalAlignment="Center"
+                         VerticalAlignment="Center" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <DataGridTemplateColumn Header="报警" Width="*">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <Border Background="{Binding AlarmBackground}" Padding="6,2">
+                <TextBlock Text="{Binding AlarmText}"
+                           Foreground="{Binding AlarmForeground}"
+                           ToolTip.Tip="{Binding AlarmTooltip}"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+              </Border>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+      </DataGrid.Columns>
+    </DataGrid>
+  </Grid>
+</UserControl>

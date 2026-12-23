@@ -1,0 +1,148 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:rendering="using:RpHand.Studio.Rendering"
+             x:Class="RpHand.Studio.Rendering.Hand3DViewport"
+             MinWidth="260"
+             MinHeight="240">
+
+  <UserControl.Styles>
+    <Style Selector="Button.v3d-btn">
+      <Setter Property="Padding" Value="9,4" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ToggleButton.v3d-toggle">
+      <Setter Property="Padding" Value="9,4" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="CornerRadius" Value="5" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ClipToBounds="True">
+    <!-- Layer 0: Hardware OpenGL 3D Canvas & Automatic 2D Skia Fallback -->
+    <rendering:GlHandControl x:Name="GlCanvas"
+                             HorizontalAlignment="Stretch"
+                             VerticalAlignment="Stretch" />
+
+    <rendering:SkiaHandFallbackControl x:Name="FallbackCanvas"
+                                       IsVisible="False"
+                                       HorizontalAlignment="Stretch"
+                                       VerticalAlignment="Stretch" />
+
+    <!-- Layer 1: Floating Top-Right View Preset Toolbar -->
+    <Border x:Name="ToolbarBorder"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            Margin="10"
+            Padding="5,4"
+            CornerRadius="8"
+            BorderThickness="1"
+            Background="#CC0F172A"
+            BorderBrush="#55334155">
+      <WrapPanel Orientation="Horizontal">
+        <Button x:Name="BtnFront"
+                Classes="v3d-btn"
+                Margin="0,0,4,0"
+                Content="正面"
+                Click="OnFrontClicked" />
+        <Button x:Name="BtnBack"
+                Classes="v3d-btn"
+                Margin="0,0,4,0"
+                Content="背面"
+                Click="OnBackClicked" />
+        <Button x:Name="BtnSide"
+                Classes="v3d-btn"
+                Margin="0,0,4,0"
+                Content="侧面"
+                Click="OnSideClicked" />
+        <Button x:Name="BtnTop"
+                Classes="v3d-btn"
+                Margin="0,0,4,0"
+                Content="顶视"
+                Click="OnTopClicked" />
+        <Button x:Name="BtnReset"
+                Classes="v3d-btn"
+                Margin="0,0,4,0"
+                Content="复位"
+                Click="OnResetClicked" />
+        <Border Width="1"
+                Margin="2,3,6,3"
+                Background="#4464748B" />
+        <ToggleButton x:Name="BtnGrid"
+                      Classes="v3d-toggle"
+                      IsChecked="True"
+                      Content="网格"
+                      Click="OnGridToggled" />
+      </WrapPanel>
+    </Border>
+
+    <!-- Layer 2 & 3: Non-overlapping Bottom Overlay Strip (Left Hint + Right Telemetry Pill) -->
+    <Grid VerticalAlignment="Bottom"
+          Margin="10"
+          ColumnDefinitions="*,Auto"
+          IsHitTestVisible="False">
+      <Border x:Name="HintBadgeBorder"
+              Grid.Column="0"
+              HorizontalAlignment="Left"
+              VerticalAlignment="Bottom"
+              Margin="0,0,8,0"
+              Padding="10,6"
+              CornerRadius="8"
+              BorderThickness="1"
+              Background="#CC0F172A"
+              BorderBrush="#55334155"
+              IsHitTestVisible="False">
+        <StackPanel Spacing="2">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock x:Name="ModelTitleText"
+                       Text="DH116S · 右手"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="#F8FAFC" />
+            <TextBlock x:Name="ActiveAxisText"
+                       Text=""
+                       IsVisible="False"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       Foreground="#38BDF8" />
+          </StackPanel>
+          <TextBlock x:Name="HintText"
+                     Text="左键拖动手指/旋转 · 滚轮缩放 · 双击复位"
+                     TextTrimming="CharacterEllipsis"
+                     FontSize="11"
+                     Foreground="#94A3B8" />
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="TelemetryBadgeBorder"
+              Grid.Column="1"
+              HorizontalAlignment="Right"
+              VerticalAlignment="Bottom"
+              Padding="10,6"
+              CornerRadius="8"
+              BorderThickness="1"
+              Background="#CC0F172A"
+              BorderBrush="#55334155"
+              IsHitTestVisible="False">
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBlock x:Name="AngleHudText"
+                     Text="J1:0.0°  J2:0.0°  J3:0.0°  J4:0.0°  J5:0.0°  J6:0.0°"
+                     FontFamily="Consolas, Cascadia Mono, monospace"
+                     FontSize="11"
+                     Foreground="#93C5FD" />
+          <TextBlock x:Name="FpsText"
+                     Text="FPS: --"
+                     FontFamily="Consolas, Cascadia Mono, monospace"
+                     FontSize="11"
+                     Foreground="#34D399" />
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

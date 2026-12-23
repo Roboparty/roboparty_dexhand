@@ -1,0 +1,147 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="RpHand.Studio.Views.Panels.ControlPanel">
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="8">
+    <!-- Top bar: Control mode + Unit switch -->
+    <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" Margin="0,0,0,6">
+      <TextBlock x:Name="LblMode"
+                 Grid.Column="0"
+                 Text="控制模式:"
+                 VerticalAlignment="Center"
+                 Margin="0,0,6,0"
+                 FontSize="12" />
+      <ComboBox x:Name="CmbMode"
+                Grid.Column="1"
+                MinHeight="28"
+                Padding="8,3"
+                FontSize="12"
+                HorizontalAlignment="Stretch"
+                Margin="0,0,6,0"
+                SelectionChanged="OnModeSelectionChanged" />
+      <ToggleButton x:Name="BtnUnit"
+                    Grid.Column="2"
+                    Content="计数"
+                    MinWidth="70"
+                    MinHeight="28"
+                    Padding="8,3"
+                    FontSize="12"
+                    HorizontalContentAlignment="Center"
+                    IsCheckedChanged="OnUnitToggled" />
+    </Grid>
+
+    <!-- Quick posture bar -->
+    <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,6">
+      <Button x:Name="BtnOpenAll"
+              Content="全张开"
+              Margin="0,0,4,0"
+              Padding="4,4"
+              MinHeight="28"
+              FontSize="11.5"
+              HorizontalAlignment="Stretch"
+              HorizontalContentAlignment="Center"
+              Click="OnQuickOpenClick" />
+      <Button x:Name="BtnHalf"
+              Content="半握 50%"
+              Margin="0,0,4,0"
+              Padding="4,4"
+              MinHeight="28"
+              FontSize="11.5"
+              HorizontalAlignment="Stretch"
+              HorizontalContentAlignment="Center"
+              Click="OnQuickHalfClick" />
+      <Button x:Name="BtnCloseAll"
+              Content="全合拢"
+              Margin="0,0,4,0"
+              Padding="4,4"
+              MinHeight="28"
+              FontSize="11.5"
+              HorizontalAlignment="Stretch"
+              HorizontalContentAlignment="Center"
+              Click="OnQuickCloseClick" />
+      <Button x:Name="BtnSync"
+              Content="同步当前位"
+              Padding="4,4"
+              MinHeight="28"
+              FontSize="11.5"
+              HorizontalAlignment="Stretch"
+              HorizontalContentAlignment="Center"
+              Click="OnSyncActualClick" />
+    </UniformGrid>
+
+    <!-- 6-axis cards -->
+    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="0,0,0,6">
+      <StackPanel x:Name="AxesContainer" Spacing="5" Margin="0,0,2,0" />
+    </ScrollViewer>
+
+    <!-- Speed & Current Limit box -->
+    <Border Grid.Row="3"
+            Padding="8,6"
+            CornerRadius="6"
+            BorderThickness="1"
+            BorderBrush="#4094A3B8"
+            Background="#1494A3B8">
+      <Grid RowDefinitions="Auto,Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto">
+        <TextBlock x:Name="LblMotionTitle"
+                   Grid.Row="0" Grid.ColumnSpan="3"
+                   Text="速度与限流"
+                   FontWeight="SemiBold"
+                   FontSize="12"
+                   Margin="0,0,0,5" />
+
+        <TextBlock x:Name="LblSpeed"
+                   Grid.Row="1" Grid.Column="0"
+                   Text="速度:"
+                   VerticalAlignment="Center"
+                   Margin="0,0,6,5"
+                   FontSize="12" />
+        <Slider x:Name="SldSpeed"
+                Grid.Row="1" Grid.Column="1"
+                MinWidth="60"
+                Minimum="1" Maximum="20000" Value="10000"
+                SmallChange="500" LargeChange="2000"
+                VerticalAlignment="Center"
+                Margin="0,0,8,5"
+                ValueChanged="OnSpeedSliderChanged" />
+        <NumericUpDown x:Name="NumSpeed"
+                       Grid.Row="1" Grid.Column="2"
+                       Width="102"
+                       Minimum="1" Maximum="20000" Value="10000"
+                       Increment="500" FormatString="F0"
+                       Margin="0,0,0,5"
+                       ValueChanged="OnSpeedNumericChanged" />
+
+        <TextBlock x:Name="LblCurrent"
+                   Grid.Row="2" Grid.Column="0"
+                   Text="限流 (mA):"
+                   VerticalAlignment="Center"
+                   Margin="0,0,6,5"
+                   FontSize="12" />
+        <Slider x:Name="SldCurrent"
+                Grid.Row="2" Grid.Column="1"
+                MinWidth="60"
+                Minimum="0" Maximum="5000" Value="800"
+                SmallChange="50" LargeChange="200"
+                VerticalAlignment="Center"
+                Margin="0,0,8,5"
+                ValueChanged="OnCurrentSliderChanged" />
+        <NumericUpDown x:Name="NumCurrent"
+                       Grid.Row="2" Grid.Column="2"
+                       Width="102"
+                       Minimum="0" Maximum="5000" Value="800"
+                       Increment="50" FormatString="F0"
+                       Margin="0,0,0,5"
+                       ValueChanged="OnCurrentNumericChanged" />
+
+        <Button x:Name="BtnApplyMotion"
+                Grid.Row="3" Grid.ColumnSpan="3"
+                Content="应用参数"
+                Padding="10,4"
+                MinHeight="28"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Center"
+                Classes="PrimaryBtn"
+                Click="OnApplyMotionClick" />
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

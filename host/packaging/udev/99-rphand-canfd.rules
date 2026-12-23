@@ -1,0 +1,41 @@
+# Copyright (C) 2026 Roboparty
+#
+# Linux udev rules for RP Hand Studio (DH116S CAN-FD adapters, SocketCAN baseline).
+# Grants non-root access to USB-CANFD and SLCAN adapters via plugdev/dialout/uaccess
+# without relying on any proprietary vendor kernel driver.
+#
+# Install manually:
+#   sudo install -m 0644 packaging/udev/99-rphand-canfd.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules
+#   sudo udevadm trigger
+#
+# Note: Bringing up or changing bitrate on SocketCAN net devices requires CAP_NET_ADMIN
+# (use `sudo ip link set can0 up type can bitrate 1000000 sample-point 0.80 dbitrate 5000000 dsample-point 0.75 fd on`
+# or a systemd-networkd .network unit). Once UP with MTU=72 (CAN-FD), opening raw PF_CAN sockets
+# works for unprivileged users.
+
+# --- USB-CANFD adapters using mainline kernel drivers (gs_usb, peak_usb, kvaser_usb) ---
+
+# CANFD Analyser (A8FA:8598, gs_usb-compatible CAN-FD)
+SUBSYSTEM=="usb", ATTR{idVendor}=="a8fa", ATTR{idProduct}=="8598", MODE="0660", GROUP="plugdev", TAG+="uaccess", ENV{RPHAND_CANFD_USB}="1"
+
+# Standard open-source gs_usb CAN / CAN-FD adapters (candleLight, CANable, Geschwister Schneider, MCS)
+SUBSYSTEM=="usb", ATTR{idVendor}=="1d50", ATTR{idProduct}=="606f", MODE="0660", GROUP="plugdev", TAG+="uaccess", ENV{RPHAND_CANFD_USB}="1"
+SUBSYSTEM=="usb", ATTR{idVendor}=="1209", ATTR{idProduct}=="2323", MODE="0660", GROUP="plugdev", TAG+="uaccess", ENV{RPHAND_CANFD_USB}="1"
+SUBSYSTEM=="usb", ATTR{idVendor}=="16d0", ATTR{idProduct}=="10b8", MODE="0660", GROUP="plugdev", TAG+="uaccess", ENV{RPHAND_CANFD_USB}="1"
+
+# PEAK PCAN-USB FD / PCAN-USB Pro FD / PCAN-USB X6 (mainline Linux peak_usb driver)
+SUBSYSTEM=="usb", ATTR{idVendor}=="0c72", ATTR{idProduct}=="0011", MODE="0660", GROUP="plugdev", TAG+="uaccess", ENV{RPHAND_CANFD_USB}="1"
+SUBSYSTEM=="usb", ATTR{idVendor}=="0c72", ATTR{idProduct}=="0012", MODE="0660", GROUP="plugdev", TAG+="uaccess", ENV{RPHAND_CANFD_USB}="1"
+SUBSYSTEM=="usb", ATTR{idVendor}=="0c72", ATTR{idProduct}=="0013", MODE="0660", GROUP="plugdev", TAG+="uaccess", ENV{RPHAND_CANFD_USB}="1"
+
+# Kvaser USBcan / Leaf CAN-FD family (mainline Linux kvaser_usb driver)
+SUBSYSTEM=="usb", ATTR{idVendor}=="0bfd", MODE="0660", GROUP="plugdev", TAG+="uaccess", ENV{RPHAND_CANFD_USB}="1"
+
+# --- SLCAN / USB-CDC serial CAN adapters (ttyACM / ttyUSB) ---
+SUBSYSTEM=="tty", KERNEL=="ttyACM*|ttyUSB*", ATTRS{idVendor}=="1d50", ATTRS{idProduct}=="606f", MODE="0660", GROUP="dialout", TAG+="uaccess", ENV{RPHAND_SLCAN}="1"
+SUBSYSTEM=="tty", KERNEL=="ttyACM*|ttyUSB*", ATTRS{idVendor}=="ad50", ATTRS{idProduct}=="60c4", MODE="0660", GROUP="dialout", TAG+="uaccess", ENV{RPHAND_SLCAN}="1"
+SUBSYSTEM=="tty", KERNEL=="ttyACM*|ttyUSB*", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="5740", MODE="0660", GROUP="dialout", TAG+="uaccess", ENV{RPHAND_SLCAN}="1"
+
+# --- SocketCAN network devices (can*, slcan*) ---
+SUBSYSTEM=="net", KERNEL=="can*|slcan*", ACTION=="add|change", TAG+="systemd", ENV{RPHAND_CANFD_NET}="1"

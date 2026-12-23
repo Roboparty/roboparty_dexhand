@@ -1,0 +1,93 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="RpHand.Studio.Views.Dialogs.AboutDialog"
+        Title="关于 RP Hand Studio"
+        Width="600"
+        Height="580"
+        MinWidth="520"
+        MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        CanResize="True">
+
+  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="18">
+
+    <!-- Header -->
+    <StackPanel Grid.Row="0" Spacing="4" Margin="0,0,0,12">
+      <TextBlock x:Name="LblAppTitle" Text="RP Hand Studio" FontSize="22" FontWeight="Bold" />
+      <TextBlock Text="Roboparty 萝博派对 · DH116S 灵巧手跨平台上位机" FontSize="12.5" Foreground="#64748B" />
+    </StackPanel>
+
+    <!-- Version & Runtime Info Card -->
+    <Border Grid.Row="1" Classes="CardBorder" Padding="12" CornerRadius="8" BorderThickness="1" BorderBrush="#3364748B" Margin="0,0,0,10">
+      <StackPanel Spacing="6">
+        <TextBlock Text="版本与运行环境" FontWeight="SemiBold" FontSize="13.5" />
+        <Grid ColumnDefinitions="135,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="上位机版本:" FontSize="12" Foreground="#64748B" Margin="0,2" />
+          <TextBlock Grid.Row="0" Grid.Column="1" x:Name="LblHostVersion" FontSize="12" FontWeight="SemiBold" Margin="0,2" />
+
+          <TextBlock Grid.Row="1" Grid.Column="0" Text="SDK 版本:" FontSize="12" Foreground="#64748B" Margin="0,2" />
+          <TextBlock Grid.Row="1" Grid.Column="1" x:Name="LblSdkVersion" FontSize="12" FontWeight="SemiBold" Margin="0,2" />
+
+          <TextBlock Grid.Row="2" Grid.Column="0" Text="SDK 构建信息:" FontSize="12" Foreground="#64748B" Margin="0,2" />
+          <TextBlock Grid.Row="2" Grid.Column="1" x:Name="LblSdkBuildInfo" FontSize="11.5" FontFamily="Consolas, Menlo, Monaco, monospace" TextWrapping="Wrap" Margin="0,2" />
+
+          <TextBlock Grid.Row="3" Grid.Column="0" Text="通信协议:" FontSize="12" Foreground="#64748B" Margin="0,2" />
+          <TextBlock Grid.Row="3" Grid.Column="1" x:Name="LblProtocolVersion" FontSize="12" FontWeight="SemiBold" Margin="0,2" />
+
+          <TextBlock Grid.Row="4" Grid.Column="0" Text="兼容范围:" FontSize="12" Foreground="#64748B" Margin="0,2" />
+          <TextBlock Grid.Row="4" Grid.Column="1" x:Name="LblCompatRange" FontSize="12" TextWrapping="Wrap" Margin="0,2" />
+
+          <TextBlock Grid.Row="5" Grid.Column="0" Text="当前设备固件:" FontSize="12" Foreground="#64748B" Margin="0,2" />
+          <TextBlock Grid.Row="5" Grid.Column="1" x:Name="LblDeviceFw" FontSize="12" FontWeight="SemiBold" Margin="0,2" />
+
+          <TextBlock Grid.Row="6" Grid.Column="0" Text="当前设备序列号:" FontSize="12" Foreground="#64748B" Margin="0,2" />
+          <TextBlock Grid.Row="6" Grid.Column="1" x:Name="LblDeviceSn" FontSize="12" FontFamily="Consolas, Menlo, Monaco, monospace" Margin="0,2" />
+
+          <TextBlock Grid.Row="7" Grid.Column="0" Text="运行框架:" FontSize="12" Foreground="#64748B" Margin="0,2" />
+          <TextBlock Grid.Row="7" Grid.Column="1" x:Name="LblRuntime" FontSize="12" TextWrapping="Wrap" Margin="0,2" />
+
+          <TextBlock Grid.Row="8" Grid.Column="0" Text="开源合规:" FontSize="12" Foreground="#64748B" Margin="0,2" />
+          <TextBlock Grid.Row="8" Grid.Column="1" Text="Zero-Qt 合规架构 · 纯 MIT/Apache/BSD 生态（零 Qt / 零商业闭源控件）"
+                     FontSize="12" Foreground="#059669" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- Compatibility Matrix Card -->
+    <Border Grid.Row="2" Classes="CardBorder" Padding="12" CornerRadius="8" BorderThickness="1" BorderBrush="#3364748B" Margin="0,0,0,10">
+      <StackPanel Spacing="6">
+        <TextBlock Text="软硬件兼容性矩阵" FontWeight="SemiBold" FontSize="13.5" />
+        <Grid ColumnDefinitions="135,*" RowDefinitions="Auto,Auto,Auto,Auto">
+          <TextBlock Grid.Row="0" Grid.Column="0" Text="支持手型:" FontSize="12" Foreground="#64748B" Margin="0,2" />
+          <TextBlock Grid.Row="0" Grid.Column="1" Text="DH116S 左手 / 右手（11 自由度 · 6 主动驱动轴）" FontSize="12" Margin="0,2" />
+
+          <TextBlock Grid.Row="1" Grid.Column="0" Text="总线与速率:" FontSize="12" Foreground="#64748B" Margin="0,2" />
+          <TextBlock Grid.Row="1" Grid.Column="1" Text="CAN-FD 1M / 5M（80% / 75% 采样点）· 兼容 CAN-FD 1M/2M 与标准 CAN" FontSize="12" TextWrapping="Wrap" Margin="0,2" />
+
+          <TextBlock Grid.Row="2" Grid.Column="0" Text="操作系统与驱动:" FontSize="12" Foreground="#64748B" Margin="0,2" />
+          <TextBlock Grid.Row="2" Grid.Column="1" Text="Windows 11 (WinUSB / gs_usb) · Linux (SocketCAN) · DryRun 离线仿真" FontSize="12" TextWrapping="Wrap" Margin="0,2" />
+
+          <TextBlock Grid.Row="3" Grid.Column="0" Text="扩展能力:" FontSize="12" Foreground="#64748B" Margin="0,2" />
+          <TextBlock Grid.Row="3" Grid.Column="1" Text="3D URDF 实时交互视图 · 跨平台 CAN-FD OTA · Vision Sidecar 视觉遥操" FontSize="12" TextWrapping="Wrap" Margin="0,2" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <!-- Third-Party Open-Source License Notices -->
+    <Border Grid.Row="3" Classes="CardBorder" Padding="12" CornerRadius="8" BorderThickness="1" BorderBrush="#3364748B">
+      <Grid RowDefinitions="Auto,*">
+        <TextBlock Grid.Row="0" Text="第三方开源许可声明 (Third-Party Open-Source Notices)"
+                   FontWeight="SemiBold" FontSize="13" Margin="0,0,0,6" />
+        <TextBox Grid.Row="1" x:Name="TxtLicenses" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                 FontFamily="Consolas, Menlo, Monaco, monospace" FontSize="11.5"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto" />
+      </Grid>
+    </Border>
+
+    <!-- Footer -->
+    <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+      <Button x:Name="BtnClose" Content="确定" Classes="PrimaryBtn" MinWidth="92" IsDefault="True" IsCancel="True"
+              Click="OnCloseClick" />
+    </StackPanel>
+  </Grid>
+</Window>
