@@ -66,7 +66,10 @@ def _ensure_slim_mediapipe_stubs() -> None:
         sys.modules["sounddevice"] = types.ModuleType("sounddevice")
 
 
-import numpy as np
+try:
+    import numpy as np  # type: ignore[import-not-found]
+except ImportError:
+    np = None  # type: ignore[assignment]
 
 # ---------------------------------------------------------------------------
 # Framing & rendering constants
@@ -1069,6 +1072,10 @@ class VisionTrackingWorker(threading.Thread):
 
         try:
             _ensure_slim_mediapipe_stubs()
+            global np
+            if np is None:
+                import numpy as _np
+                np = _np
             import cv2
             import mediapipe as mp
         except Exception as exc:
