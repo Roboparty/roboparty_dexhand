@@ -100,6 +100,31 @@ deb 安装后固件位于 `/opt/roboparty/share/rphand/firmware/`，命令为
 `pyproject.toml`、`ros2/rphand_ros/package.xml`、`uv.lock` 和 `debian/changelog`，CI 用
 `python scripts/version.py --check` 校验是否漂移。
 
+## RP Hand Studio 上位机（`host/`）
+
+`host/` 目录包含基于 .NET 10 LTS 与 Avalonia UI（MIT）的跨平台桌面调试上位机 **RP Hand Studio**（独立版本文件 `host/VERSION`，当前 `host-v0.3.0`），通过 `rphand_c` C ABI 对接本仓库 SDK（支持 Windows WinUSB/gs_usb、Linux SocketCAN 与免硬件 DryRun）。
+
+在仓库根目录执行构建、测试与依赖许可校验：
+
+```bash
+# 1. 可选：先构建底层 C ABI 动态库（rphand_c.dll / librphand_c.so）
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release --target rphand_c
+
+# 2. 还原、运行单测与 NuGet 许可合规门禁
+dotnet test host/RPHandStudio.sln -c Release
+python host/scripts/check_licenses.py host
+```
+
+Linux 发布目录包与零 ROS 2 `.deb` 打包（支持通过 `--vision-deps <dir>` 附带精简版视觉追踪依赖实现开箱即用）：
+
+```bash
+bash host/scripts/package_linux.sh --configuration Release --runtime linux-x64
+# 如需附带精简版 MediaPipe 视觉依赖：
+# bash host/scripts/package_linux.sh --configuration Release --runtime linux-x64 --vision-deps <slim_vision_deps_dir>
+```
+
+CI 见 `.github/workflows/host-ci.yml`，变更记录与依赖许可声明见 [host/CHANGELOG.md](host/CHANGELOG.md) 与 [host/THIRD_PARTY_NOTICES.txt](host/THIRD_PARTY_NOTICES.txt)。
+
 ## 许可
 
 GPL-3.0。完整文本见 [LICENSE](LICENSE)，第三方声明见 [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt)。

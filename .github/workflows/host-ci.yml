@@ -1,0 +1,132 @@
+name: RP Hand Studio Host CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test-and-license-gate:
+    name: Build, Test & License Gate (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: host
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-24.04, windows-latest ]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 LTS SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Setup Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Verify VERSION file
+        shell: bash
+        run: |
+          test -s VERSION
+          echo "Host version: $(cat VERSION)"
+
+      - name: Restore solution
+        run: dotnet restore RPHandStudio.sln
+
+      - name: Run NuGet license compliance gate (allowlist + zero forbidden packages)
+        run: python scripts/check_licenses.py .
+
+      - name: Run xUnit test suite (ABI layout + DryRun + Controller + OTA)
+        run: dotnet test RPHandStudio.sln -c Release --no-restore --verbosity normal
+
+  publish-self-contained:
+    name: Self-Contained Publish Check (${{ matrix.rid }})
+    needs: test-and-license-gate
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: host
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+            exe: RPHandStudio.exe
+            native_lib: rphand_c.dll
+          - os: ubuntu-24.04
+            rid: linux-x64
+            exe: RPHandStudio
+            native_lib: librphand_c.so
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 LTS SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Setup Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build native rphand_c C ABI library from repository root
+        working-directory: .
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DRPHAND_BUILD_TESTS=OFF -DRPHAND_BUILD_CLI=OFF -DRPHAND_BUILD_DEMO=OFF
+          cmake --build build --config Release --target rphand_c --parallel 2
+
+      - name: Restore & generate THIRD_PARTY_NOTICES.txt
+        run: |
+          dotnet restore RPHandStudio.sln
+          python scripts/check_licenses.py . --write-notices THIRD_PARTY_NOTICES.txt
+
+      - name: Publish self-contained directory bundle (PublishSingleFile=false)
+        run: >
+          dotnet publish src/RpHand.Studio/RpHand.Studio.csproj
+          -c Release
+          -r ${{ matrix.rid }}
+          --self-contained true
+          -p:PublishSingleFile=false
+          -p:PublishTrimmed=false
+          -p:DebugType=none
+          -p:DebugSymbols=false
+          -o dist/RPHandStudio-Avalonia-${{ matrix.rid }}
+
+      - name: Verify required deliverables & zero forbidden artifacts
+        shell: bash
+        run: |
+          DIST="dist/RPHandStudio-Avalonia-${{ matrix.rid }}"
+          test -f "${DIST}/${{ matrix.exe }}"
+          test -f "${DIST}/${{ matrix.native_lib }}"
+          test -f "${DIST}/VERSION"
+          test -f "${DIST}/THIRD_PARTY_NOTICES.txt"
+          test -f "${DIST}/tools/vision_sidecar.py"
+          test -f "${DIST}/tools/rphand_vision/kinematics.py"
+          test -f "${DIST}/tools/rphand_vision/retarget.py"
+          test -f "${DIST}/assets/urdf/right/hand.urdf"
+          test -f "${DIST}/assets/urdf/left/hand.urdf"
+          if find "${DIST}" -type f \( -name "Qt6*.dll" -o -name "libQt6*" -o -name "PySide6*" -o -name "*Avalonia.Accelerate*" -o -name "model_DH116S_model_config.yaml" \) | grep -q .; then
+            echo "Forbidden artifact detected in ${DIST}" >&2
+            exit 1
+          fi
+          test ! -d "${DIST}/assets/models/DH116S"
+
+      - name: Validate Linux packaging script & build .deb (linux-x64)
+        if: matrix.rid == 'linux-x64'
+        shell: bash
+        run: |
+          bash -n scripts/package_linux.sh
+          test -f packaging/udev/99-rphand-canfd.rules
+          bash scripts/package_linux.sh --configuration Release --runtime linux-x64 --skip-tests
+          ls -lh dist/*.deb
