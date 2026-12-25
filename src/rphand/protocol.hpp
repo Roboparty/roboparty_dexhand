@@ -3,6 +3,7 @@
 // Copyright (C) 2026 wentywenty
 // Copyright (C) 2026 cwl
 // Copyright (C) 2026 Guangxin YANG
+// Copyright (C) 2026 Duanle
 
 #pragma once
 #include <array>
@@ -27,7 +28,9 @@ struct CommandState {
 void pack_control(Bytes&, const std::vector<Axis>&);
 void pack_move(Bytes&, const std::vector<Axis>&, std::uint8_t frame_type);
 Bytes command_payload(Command, const CommandState&, std::uint8_t frame_type);
+Bytes feedback_config_payload(std::uint8_t divider);
 Bytes sdo_payload(SdoCommand, std::uint16_t index, std::uint8_t subindex, std::uint16_t value);
+Bytes sdo_write_payload(std::uint16_t index, std::uint8_t subindex, std::uint32_t value, int byte_size);
 Bytes stop_recovery_payload(int control);
 struct SdoReply {
     unsigned command = 0, index = 0, subindex = 0;
@@ -45,6 +48,7 @@ public:
     float finger_to_linkage(int axis, float angle) const;
     float linkage_to_finger(int axis, float angle) const;
     float angle_from_position(int axis, int position) const;
+    int position_from_angle(int axis, float angle) const;
 private:
     bool converts(int axis) const;
     int type_, active_;

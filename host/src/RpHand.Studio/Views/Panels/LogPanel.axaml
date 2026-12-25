@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="RpHand.Studio.Views.Panels.LogPanel">
+  <Grid RowDefinitions="Auto,*" Margin="6">
+    <!-- Toolbar -->
+    <WrapPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,4">
+      <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,12,4">
+        <TextBlock x:Name="LblFilter"
+                   Text="过滤级别:"
+                   VerticalAlignment="Center" />
+        <ComboBox x:Name="CmbLevel"
+                  MinWidth="104"
+                  SelectedIndex="0"
+                  SelectionChanged="OnLevelFilterChanged">
+          <ComboBoxItem Content="ALL" Tag="ALL" />
+          <ComboBoxItem Content="INFO" Tag="INFO" />
+          <ComboBoxItem Content="WARN" Tag="WARN" />
+          <ComboBoxItem Content="ERROR" Tag="ERROR" />
+          <ComboBoxItem Content="CAN-FD" Tag="CAN-FD" />
+        </ComboBox>
+        <CheckBox x:Name="ChkAutoScroll"
+                  Content="自动滚动"
+                  IsChecked="True"
+                  VerticalAlignment="Center"
+                  Margin="4,0,0,0" />
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,0,4">
+        <Button x:Name="BtnCopy"
+                Content="复制选中"
+                Click="OnCopyClick" />
+        <Button x:Name="BtnClear"
+                Content="清空日志"
+                Click="OnClearClick" />
+        <Button x:Name="BtnExport"
+                Content="导出日志"
+                Click="OnExportClick" />
+      </StackPanel>
+    </WrapPanel>
+
+    <!-- Virtualized color-coded console list -->
+    <Border Grid.Row="1"
+            Background="#0B1120"
+            BorderBrush="#1E293B"
+            BorderThickness="1"
+            CornerRadius="4">
+      <ListBox x:Name="LogList"
+               Background="Transparent"
+               BorderThickness="0"
+               Padding="4"
+               SelectionMode="Multiple"
+               ScrollViewer.HorizontalScrollBarVisibility="Auto"
+               ScrollViewer.VerticalScrollBarVisibility="Auto">
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="4,1" />
+            <Setter Property="MinHeight" Value="18" />
+          </Style>
+        </ListBox.Styles>
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="{Binding TimestampTag}"
+                         Foreground="#64748B"
+                         FontFamily="Cascadia Mono, Consolas, Liberation Mono, Monospace"
+                         FontSize="11.5" />
+              <TextBlock Text="{Binding LevelTag}"
+                         Foreground="{Binding LevelBrush}"
+                         FontWeight="Bold"
+                         FontFamily="Cascadia Mono, Consolas, Liberation Mono, Monospace"
+                         FontSize="11.5" />
+              <SelectableTextBlock Text="{Binding Message}"
+                                   Foreground="#E2E8F0"
+                                   FontFamily="Cascadia Mono, Consolas, Liberation Mono, Monospace"
+                                   FontSize="11.5" />
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </Border>
+  </Grid>
+</UserControl>

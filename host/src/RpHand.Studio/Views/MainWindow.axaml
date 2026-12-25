@@ -1,0 +1,519 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="RpHand.Studio.Views.MainWindow"
+        Title="RP Hand Studio"
+        Width="1480"
+        Height="920"
+        MinWidth="1024"
+        MinHeight="640"
+        WindowStartupLocation="CenterScreen">
+
+  <DockPanel LastChildFill="True">
+
+    <!-- ==================== TOP RIBBON BAR ==================== -->
+    <Border x:Name="RibbonBarBorder"
+            DockPanel.Dock="Top"
+            Background="{DynamicResource RibbonBackgroundBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="8,5">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+
+        <!-- Left Brand Badge -->
+        <Border Grid.Column="0"
+                Margin="0,0,10,0"
+                Background="{DynamicResource BrandBadgeBg}"
+                CornerRadius="7"
+                Padding="12,6"
+                VerticalAlignment="Center">
+          <StackPanel Spacing="1" VerticalAlignment="Center">
+            <TextBlock Text="RP Hand"
+                       FontSize="15"
+                       FontWeight="ExtraBold"
+                       Foreground="#FFFFFF" />
+            <TextBlock x:Name="TxtBrandModel"
+                       Text="DH116S"
+                       FontSize="10.5"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource BrandBadgeSubFg}" />
+          </StackPanel>
+        </Border>
+
+        <!-- Center 3-Tab Ribbon (Main / Other / Expert) -->
+        <TabControl x:Name="RibbonTabs"
+                    Grid.Column="1"
+                    VerticalAlignment="Stretch">
+
+          <!-- Tab 0: Main (主要) -->
+          <TabItem x:Name="TabRibbonMain" Header="主要">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Disabled"
+                          Padding="0,4,0,0">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+
+                <!-- Group: Connection -->
+                <Border Classes="RibbonGroup">
+                  <StackPanel Spacing="3">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <Button x:Name="BtnConnectSetup"
+                              Classes="PrimaryBtn"
+                              Content="连接设置"
+                              Click="OnConnectSetupClick" />
+                      <Button x:Name="BtnSimMode"
+                              Classes="RibbonBtn"
+                              Content="仿真模式"
+                              ToolTip.Tip="一键启动离线物理仿真 (DryRun)"
+                              Click="OnQuickDryRunClick" />
+                      <Button x:Name="BtnDisconnect"
+                              Classes="RibbonBtn"
+                              Content="断开连接"
+                              Click="OnDisconnectClick" />
+                      <Button x:Name="BtnRecoverLink"
+                              Classes="RibbonBtn"
+                              Content="一键重连"
+                              Click="OnRecoverLinkClick" />
+                    </StackPanel>
+                    <TextBlock x:Name="LblGrpConnect"
+                               Classes="RibbonGroupTitle"
+                               Text="连接" />
+                  </StackPanel>
+                </Border>
+
+                <!-- Group: Motion Safety / Drive Control -->
+                <Border Classes="RibbonGroup">
+                  <StackPanel Spacing="3">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <Button x:Name="BtnEnable"
+                              Classes="SuccessBtn"
+                              Content="使能"
+                              Click="OnEnableClick" />
+                      <Button x:Name="BtnDisable"
+                              Classes="RibbonBtn"
+                              Content="断使能"
+                              Click="OnDisableClick" />
+                      <Button x:Name="BtnHome"
+                              Classes="WarningBtn"
+                              Content="回零"
+                              Click="OnHomeClick" />
+                      <Button x:Name="BtnStop"
+                              Classes="RibbonBtn"
+                              Content="停止"
+                              Click="OnStopMotionClick" />
+                      <Button x:Name="BtnClearFault"
+                              Classes="RibbonBtn"
+                              Content="清报警"
+                              Click="OnClearFaultsClick" />
+                    </StackPanel>
+                    <TextBlock x:Name="LblGrpDrive"
+                               Classes="RibbonGroupTitle"
+                               Text="驱动控制" />
+                  </StackPanel>
+                </Border>
+
+                <!-- Group: Mode & View -->
+                <Border Classes="RibbonGroup">
+                  <StackPanel Spacing="3">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <Button x:Name="BtnVisionTeleop"
+                              Classes="PrimaryBtn"
+                              Content="视觉遥操"
+                              Click="OnVisionTeleopToggleClick" />
+                      <Button x:Name="BtnViewFront"
+                              Classes="RibbonBtn"
+                              Content="正面"
+                              Click="OnViewFrontClick" />
+                      <Button x:Name="BtnViewBack"
+                              Classes="RibbonBtn"
+                              Content="背面"
+                              Click="OnViewBackClick" />
+                      <Button x:Name="BtnViewSide"
+                              Classes="RibbonBtn"
+                              Content="侧面"
+                              Click="OnViewSideClick" />
+                      <Button x:Name="BtnViewReset"
+                              Classes="RibbonBtn"
+                              Content="复位"
+                              Click="OnViewResetClick" />
+                      <ToggleButton x:Name="TglLeftPanel"
+                                    Classes="RibbonToggle"
+                                    Content="左面板"
+                                    IsChecked="True"
+                                    Click="OnToggleLeftPanelClick" />
+                      <ToggleButton x:Name="TglBottomPanel"
+                                    Classes="RibbonToggle"
+                                    Content="底面板"
+                                    IsChecked="True"
+                                    Click="OnToggleBottomPanelClick" />
+                    </StackPanel>
+                    <TextBlock x:Name="LblGrpModeView"
+                               Classes="RibbonGroupTitle"
+                               Text="模式与视图" />
+                  </StackPanel>
+                </Border>
+
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+
+          <!-- Tab 1: Other (其他) -->
+          <TabItem x:Name="TabRibbonOther" Header="其他">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Disabled"
+                          Padding="0,4,0,0">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+
+                <!-- Group: Appearance -->
+                <Border Classes="RibbonGroup">
+                  <StackPanel Spacing="3">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <ComboBox x:Name="CmbTheme"
+                                Classes="RibbonCombo"
+                                MinWidth="128"
+                                SelectionChanged="OnThemeSelectionChanged" />
+                      <ComboBox x:Name="CmbLanguage"
+                                Classes="RibbonCombo"
+                                MinWidth="98"
+                                SelectionChanged="OnLanguageSelectionChanged" />
+                      <Button x:Name="BtnResetLayout"
+                              Classes="RibbonBtn"
+                              Content="重置布局"
+                              Click="OnResetLayoutClick" />
+                    </StackPanel>
+                    <TextBlock x:Name="LblGrpAppearance"
+                               Classes="RibbonGroupTitle"
+                               Text="外观与视图" />
+                  </StackPanel>
+                </Border>
+
+                <!-- Group: Settings & Help -->
+                <Border Classes="RibbonGroup">
+                  <StackPanel Spacing="3">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <Button x:Name="BtnSettings"
+                              Classes="RibbonBtn"
+                              Content="系统设置"
+                              Click="OnOpenSettingsClick" />
+                      <Button x:Name="BtnOpenLogsFolder"
+                              Classes="RibbonBtn"
+                              Content="日志目录"
+                              Click="OnOpenLogsFolderClick" />
+                      <Button x:Name="BtnExportBundle"
+                              Classes="RibbonBtn"
+                              Content="导出诊断包"
+                              Click="OnExportSupportBundleClick" />
+                      <Button x:Name="BtnAbout"
+                              Classes="RibbonBtn"
+                              Content="关于"
+                              Click="OnOpenAboutClick" />
+                    </StackPanel>
+                    <TextBlock x:Name="LblGrpSettingsHelp"
+                               Classes="RibbonGroupTitle"
+                               Text="设置与帮助" />
+                  </StackPanel>
+                </Border>
+
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+
+          <!-- Tab 2: Expert (专家) -->
+          <TabItem x:Name="TabRibbonExpert" Header="专家">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Disabled"
+                          Padding="0,4,0,0">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+
+                <!-- Group: Diagnostics -->
+                <Border Classes="RibbonGroup">
+                  <StackPanel Spacing="3">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <ToggleButton x:Name="TglParamsPanel"
+                                    Classes="RibbonToggle"
+                                    Content="驱动参数 / SDO"
+                                    IsChecked="False"
+                                    Click="OnToggleRightPanelClick" />
+                      <Button x:Name="BtnShowOsc"
+                              Classes="RibbonBtn"
+                              Content="示波器"
+                              Click="OnShowOscilloscopeClick" />
+                      <Button x:Name="BtnShowFrames"
+                              Classes="RibbonBtn"
+                              Content="反馈帧查看器"
+                              Click="OnShowFramesClick" />
+                      <Button x:Name="BtnBusHealth"
+                              Classes="RibbonBtn"
+                              Content="总线健康体检"
+                              Click="OnOpenBusHealthClick" />
+                      <Button x:Name="BtnImportUrdf"
+                              Classes="RibbonBtn"
+                              Content="导入 URDF"
+                              Click="OnImportUrdfClick" />
+                    </StackPanel>
+                    <TextBlock x:Name="LblGrpDiag"
+                               Classes="RibbonGroupTitle"
+                               Text="诊断与工具" />
+                  </StackPanel>
+                </Border>
+
+                <!-- Group: Firmware & Maintenance -->
+                <Border Classes="RibbonGroup">
+                  <StackPanel Spacing="3">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                      <Button x:Name="BtnOta"
+                              Classes="PrimaryBtn"
+                              Content="OTA 升级"
+                              Click="OnOpenOtaClick" />
+                      <Button x:Name="BtnResendCfg"
+                              Classes="RibbonBtn"
+                              Content="重发配置"
+                              Click="OnResendConfigClick" />
+                      <ComboBox x:Name="CmbFeedbackRate"
+                                Classes="RibbonCombo"
+                                MinWidth="126"
+                                SelectionChanged="OnFeedbackRateChanged" />
+                    </StackPanel>
+                    <TextBlock x:Name="LblGrpFwMaint"
+                               Classes="RibbonGroupTitle"
+                               Text="固件与维护" />
+                  </StackPanel>
+                </Border>
+
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
+
+        <!-- Right Pinned Quick Action Strip (Always Visible Across All Tabs) -->
+        <StackPanel Grid.Column="2"
+                    Margin="10,0,0,0"
+                    Orientation="Horizontal"
+                    Spacing="8"
+                    VerticalAlignment="Center">
+          <Button x:Name="BtnQuickConnect"
+                  Classes="PrimaryBtn"
+                  MinWidth="96"
+                  MinHeight="46"
+                  Content="连接设备"
+                  Click="OnQuickConnectClick" />
+          <Button x:Name="BtnEStop"
+                  Classes="EStopBtn"
+                  MinWidth="112"
+                  MinHeight="52"
+                  Click="OnEStopClick">
+            <TextBlock x:Name="TxtEStop"
+                       Text="紧急停止&#x0a;(ESC)"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center" />
+          </Button>
+        </StackPanel>
+
+      </Grid>
+    </Border>
+
+    <!-- ==================== SAFETY GUIDE BAR ==================== -->
+    <Border x:Name="SafetyGuideBar"
+            DockPanel.Dock="Top"
+            Background="#EFF6FF"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="12,5">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock x:Name="TxtSafetyGuide"
+                   Grid.Column="0"
+                   Margin="0,0,10,0"
+                   VerticalAlignment="Center"
+                   FontWeight="SemiBold"
+                   FontSize="12"
+                   Foreground="#1E40AF"
+                   TextWrapping="Wrap"
+                   Text="未连接设备 — 点击右侧按钮连接真机或开启 DryRun 离线仿真" />
+        <Button x:Name="BtnSafetyGuideAction"
+                Grid.Column="1"
+                Classes="PrimaryBtn"
+                Padding="12,3"
+                MinHeight="26"
+                Content="连接设备"
+                Click="OnSafetyGuideActionClick" />
+      </Grid>
+    </Border>
+
+    <!-- ==================== BOTTOM STATUS BAR ==================== -->
+    <Border x:Name="StatusBarBorder"
+            DockPanel.Dock="Bottom"
+            Background="{DynamicResource StatusBarBgBrush}"
+            BorderBrush="{DynamicResource StatusBarBorderBrush}"
+            BorderThickness="0,1,0,0"
+            Padding="10,4">
+      <Grid ColumnDefinitions="*,Auto">
+        <ScrollViewer Grid.Column="0"
+                      Margin="0,0,10,0"
+                      HorizontalScrollBarVisibility="Hidden"
+                      VerticalScrollBarVisibility="Disabled">
+          <StackPanel Orientation="Horizontal"
+                      Spacing="8"
+                      VerticalAlignment="Center">
+            <Border Classes="StatusBadge">
+              <TextBlock x:Name="TxtStatusConn"
+                         Text="● 未连接"
+                         FontWeight="Bold"
+                         FontSize="11.5"
+                         Foreground="#94A3B8" />
+            </Border>
+            <Border Classes="StatusBadge">
+              <TextBlock x:Name="TxtStatusNode"
+                         Text="Node --"
+                         FontSize="11.5"
+                         Foreground="{DynamicResource StatusBarFgBrush}" />
+            </Border>
+            <Border Classes="StatusBadge">
+              <TextBlock x:Name="TxtStatusHand"
+                         Text="DH116S · 右手"
+                         FontSize="11.5"
+                         Foreground="{DynamicResource StatusBarFgBrush}" />
+            </Border>
+            <Border Classes="StatusBadge">
+              <TextBlock x:Name="TxtStatusFw"
+                         Text="FW -- | SN --"
+                         FontSize="11.5"
+                         Foreground="{DynamicResource StatusBarFgBrush}" />
+            </Border>
+            <Border Classes="StatusBadge">
+              <TextBlock x:Name="TxtStatusHz"
+                         Text="0.0 Hz"
+                         FontWeight="SemiBold"
+                         FontSize="11.5"
+                         Foreground="#60A5FA" />
+            </Border>
+            <Border Classes="StatusBadge">
+              <TextBlock x:Name="TxtStatusFreshness"
+                         Text="UNINIT | -- ms | #0"
+                         FontSize="11.5"
+                         Foreground="#94A3B8" />
+            </Border>
+            <Border Classes="StatusBadge">
+              <TextBlock x:Name="TxtStatusSource"
+                         Text="SRC: Manual"
+                         FontSize="11.5"
+                         Foreground="{DynamicResource StatusBarFgBrush}" />
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Column="1" Classes="StatusBadge">
+          <TextBlock x:Name="TxtStatusAlarm"
+                     Text="● 无报警"
+                     FontWeight="Bold"
+                     FontSize="11.5"
+                     Foreground="#34D399" />
+        </Border>
+      </Grid>
+    </Border>
+
+    <!-- ==================== COLLAPSIBLE WORKSPACE (Grid + GridSplitter + TabControl) ==================== -->
+    <Grid x:Name="WorkspaceRootGrid" RowDefinitions="*,5,230">
+
+      <!-- Row 0: Left | Center (Teleop + Permanent 3D Viewport) | Right -->
+      <Grid x:Name="MainRowGrid"
+            Grid.Row="0"
+            ColumnDefinitions="350,5,*,0,0">
+
+        <!-- Left Collapsible Panel (Control / Gestures / Sequence) -->
+        <Border x:Name="LeftPanelContainer"
+                Grid.Column="0"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,0,1,0">
+          <TabControl x:Name="LeftTabs" Classes="WorkspaceTabs">
+            <TabItem x:Name="TabControlPanel" Header="关节控制" />
+            <TabItem x:Name="TabGesturePanel" Header="预设手势" />
+            <TabItem x:Name="TabSequencePanel" Header="教导序列" />
+          </TabControl>
+        </Border>
+
+        <GridSplitter x:Name="LeftSplitter"
+                      Grid.Column="1"
+                      ResizeDirection="Columns" />
+
+        <!-- Center Sub-Grid: Col 0 = VisionTeleop (hidden in Normal), Col 2 = Hand3DViewport (NEVER reparented!) -->
+        <Grid x:Name="CenterSplitGrid"
+              Grid.Column="2"
+              ColumnDefinitions="0,0,*">
+          <Border x:Name="VisionTeleopContainer"
+                  Grid.Column="0"
+                  IsVisible="False"
+                  Background="{DynamicResource SurfaceBrush}"
+                  BorderBrush="{DynamicResource BorderBrush}"
+                  BorderThickness="0,0,1,0" />
+
+          <GridSplitter x:Name="TeleopSplitter"
+                        Grid.Column="1"
+                        IsVisible="False"
+                        ResizeDirection="Columns" />
+
+          <Border x:Name="ViewportContainer"
+                  Grid.Column="2"
+                  Background="{DynamicResource AppBackgroundBrush}" />
+        </Grid>
+
+        <GridSplitter x:Name="RightSplitter"
+                      Grid.Column="3"
+                      IsVisible="False"
+                      ResizeDirection="Columns" />
+
+        <!-- Right Collapsible Panel (Params / SDO) -->
+        <Border x:Name="RightPanelContainer"
+                Grid.Column="4"
+                IsVisible="False"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1,0,0,0">
+          <Grid RowDefinitions="Auto,*">
+            <Border Grid.Row="0"
+                    Background="{DynamicResource PanelHeaderBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="10,4">
+              <Grid ColumnDefinitions="*,Auto">
+                <TextBlock x:Name="TxtRightPanelTitle"
+                           Grid.Column="0"
+                           Text="驱动参数与 SDO"
+                           FontWeight="Bold"
+                           FontSize="12"
+                           VerticalAlignment="Center" />
+                <Button Grid.Column="1"
+                        Classes="RibbonBtn"
+                        Content="×"
+                        Padding="6,1"
+                        FontWeight="Bold"
+                        Click="OnCloseRightPanelClick" />
+              </Grid>
+            </Border>
+            <ContentControl x:Name="RightPanelHost" Grid.Row="1" />
+          </Grid>
+        </Border>
+
+      </Grid>
+
+      <!-- Row 1: Bottom Horizontal Splitter -->
+      <GridSplitter x:Name="BottomSplitter"
+                    Grid.Row="1"
+                    ResizeDirection="Rows" />
+
+      <!-- Row 2: Bottom Collapsible Panel (Monitor / Log / Oscilloscope / Feedback Frames) -->
+      <Border x:Name="BottomPanelContainer"
+              Grid.Row="2"
+              Background="{DynamicResource SurfaceBrush}"
+              BorderBrush="{DynamicResource BorderBrush}"
+              BorderThickness="0,1,0,0">
+        <TabControl x:Name="BottomTabs" Classes="WorkspaceTabs">
+          <TabItem x:Name="TabMonitorPanel" Header="状态监控" />
+          <TabItem x:Name="TabLogPanel" Header="运行日志" />
+          <TabItem x:Name="TabOscPanel" Header="示波器" />
+          <TabItem x:Name="TabFramesPanel" Header="反馈帧查看器" />
+        </TabControl>
+      </Border>
+
+    </Grid>
+
+  </DockPanel>
+</Window>

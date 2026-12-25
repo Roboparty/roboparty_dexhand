@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>RpHand.Core</RootNamespace>
+    <AssemblyName>RpHand.Core</AssemblyName>
+    <NoWarn>$(NoWarn);NU1510</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RpHand.Native\RpHand.Native.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Strictly MIT-licensed packages only -->
+    <PackageReference Include="YamlDotNet" Version="16.3.0" />
+    <PackageReference Include="System.Text.Encoding.CodePages" Version="10.0.0" />
+  </ItemGroup>
+</Project>

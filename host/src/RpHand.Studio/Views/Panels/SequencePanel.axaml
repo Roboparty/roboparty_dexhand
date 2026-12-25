@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="RpHand.Studio.Views.Panels.SequencePanel">
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="6">
+    <!-- Row 1: Step editing actions -->
+    <WrapPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,4">
+      <Button x:Name="BtnAddStep" Content="新增步骤" Margin="0,0,4,4" Click="OnAddStepClick" />
+      <Button x:Name="BtnCapture" Content="捕获当前姿态" Margin="0,0,4,4" Classes="accent" Click="OnCaptureClick" />
+      <Button x:Name="BtnDuplicate" Content="复制" Margin="0,0,4,4" Click="OnDuplicateClick" />
+      <Button x:Name="BtnMoveUp" Content="上移" Margin="0,0,4,4" Click="OnMoveUpClick" />
+      <Button x:Name="BtnMoveDown" Content="下移" Margin="0,0,4,4" Click="OnMoveDownClick" />
+      <Button x:Name="BtnDelete" Content="删除" Margin="0,0,4,4" Click="OnDeleteClick" />
+    </WrapPanel>
+
+    <!-- Row 2: Playback & YAML/JSON I/O -->
+    <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,6">
+      <Button x:Name="BtnRun" Content="运行序列" Margin="0,0,4,4" Background="#26059669" BorderBrush="#99059669" Click="OnRunClick" />
+      <Button x:Name="BtnStop" Content="停止序列" Margin="0,0,6,4" IsEnabled="False" Click="OnStopClick" />
+      <CheckBox x:Name="ChkLoop" Content="循环运行" Margin="0,0,8,4" VerticalAlignment="Center" />
+      <CheckBox x:Name="ChkSkipFault" Content="报警跳过" Margin="0,0,8,4" VerticalAlignment="Center" />
+      <Button x:Name="BtnImport" Content="导入 YAML/JSON" Margin="0,0,4,4" Click="OnImportClick" />
+      <Button x:Name="BtnExport" Content="导出 YAML/JSON" Margin="0,0,4,4" Click="OnExportClick" />
+    </WrapPanel>
+
+    <!-- Editable sequence steps table -->
+    <DataGrid x:Name="StepsGrid"
+              Grid.Row="2"
+              Margin="0,0,0,6"
+              AutoGenerateColumns="False"
+              CanUserReorderColumns="False"
+              CanUserResizeColumns="True"
+              CanUserSortColumns="False"
+              GridLinesVisibility="All"
+              HeadersVisibility="Column"
+              SelectionMode="Single"
+              IsReadOnly="False">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="名称" Binding="{Binding Name}" Width="110" />
+        <DataGridTextColumn Header="J1" Binding="{Binding J1}" Width="60" />
+        <DataGridTextColumn Header="J2" Binding="{Binding J2}" Width="60" />
+        <DataGridTextColumn Header="J3" Binding="{Binding J3}" Width="60" />
+        <DataGridTextColumn Header="J4" Binding="{Binding J4}" Width="60" />
+        <DataGridTextColumn Header="J5" Binding="{Binding J5}" Width="60" />
+        <DataGridTextColumn Header="J6" Binding="{Binding J6}" Width="60" />
+        <DataGridTextColumn Header="速度" Binding="{Binding Speed}" Width="68" />
+        <DataGridTextColumn Header="限流" Binding="{Binding CurrentLimit}" Width="64" />
+        <DataGridTextColumn Header="延时(ms)" Binding="{Binding DelayMs}" Width="74" />
+        <DataGridCheckBoxColumn Header="等待到位" Binding="{Binding WaitReached}" Width="74" />
+      </DataGrid.Columns>
+    </DataGrid>
+
+    <!-- Status footer -->
+    <TextBlock x:Name="LblStatus"
+               Grid.Row="3"
+               Text="就绪（可捕获当前姿态，或直接双击单元格修改参数）"
+               Foreground="#64748B"
+               FontSize="11.5"
+               TextWrapping="Wrap" />
+  </Grid>
+</UserControl>

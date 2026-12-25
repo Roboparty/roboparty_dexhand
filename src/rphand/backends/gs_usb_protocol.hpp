@@ -3,6 +3,7 @@
 // Copyright (C) 2026 wentywenty
 // Copyright (C) 2026 cwl
 // Copyright (C) 2026 Guangxin YANG
+// Copyright (C) 2026 Duanle
 
 #pragma once
 #include "../transport.hpp"
@@ -26,7 +27,8 @@ inline void put32(unsigned char* p, unsigned value) {
 }
 using Packet = std::array<unsigned char, 76>;
 inline bool encode(Packet& packet, unsigned echo, unsigned channel,
-                   unsigned id, const unsigned char* data, unsigned size, bool extended) {
+                   unsigned id, const unsigned char* data, unsigned size, bool extended,
+                   bool brs = true) {
     if (size > 64 || (!data && size) || echo >= tx_slots || channel > 255 ||
         id > (extended ? 0x1fffffffu : 0x7ffu)) return false;
     packet = {};
@@ -36,13 +38,14 @@ inline bool encode(Packet& packet, unsigned echo, unsigned channel,
     while (lengths[dlc] < size) ++dlc;
     packet[8] = static_cast<unsigned char>(dlc);
     packet[9] = static_cast<unsigned char>(channel);
-    packet[10] = 6; // FD + bit-rate switching; timestamp mode is not enabled.
+    packet[10] = brs ? 6 : 2; // FD (+ optional BRS); timestamp mode is not enabled.
     if (size) std::memcpy(packet.data() + 12, data, size);
     return true;
 }
 enum class Kind { Frame, Echo, Ignore, Status, Failure, Incomplete };
 inline Kind decode(const unsigned char* p, unsigned size, unsigned channel,
-                   CanFrame& frame, unsigned& echo, const char** reason = nullptr) {
+                   CanFrame& frame, unsigned& echo, const char** reason = nullptr,
+                   bool allow_extended = false, bool allow_warning_passive = false) {
     if (reason) *reason = "";
     auto fail = [&](const char* message) {
         if (reason) *reason = message;
@@ -66,23 +69,35 @@ inline Kind decode(const unsigned char* p, unsigned size, unsigned channel,
         if (classes & 0x40) return fail("CAN bus-off");
         if (classes & 0x100) return fail("CAN controller restarted unexpectedly");
         const bool active = (classes == 0x4 || classes == 0x204) && p[13] == 0x40;
+        const bool warning_passive = allow_warning_passive
+            && (classes == 0x4 || classes == 0x204)
+            && ((p[13] & 0x03) == 0)
+            && ((p[13] & 0x7c) != 0);
         const bool zero_counters = classes == 0x200 && p[18] == 0 && p[19] == 0;
-        if ((active || zero_counters) && p[18] < 96 && p[19] < 96) {
-            if (reason) *reason = active ? "CAN controller error-active notification" : "CAN zero error counters";
+        if (((active || zero_counters) && p[18] < 96 && p[19] < 96) || warning_passive) {
+            if (reason) {
+                *reason = warning_passive && !active
+                    ? "CAN controller warning/passive notification"
+                    : (active ? "CAN controller error-active notification" : "CAN zero error counters");
+            }
             return Kind::Status;
         }
         if (classes & 0x20) return fail("CAN transmit not acknowledged (ACK error)");
         if (classes & 0x4) return fail("CAN controller warning/passive/overflow");
         return fail("CAN error record");
     }
-    if (id & 0xc0000000u) return Kind::Ignore; // Not a standard data frame.
-    if (id > 0x7ff) return fail("invalid standard CAN ID");
+    if (id & 0x40000000u) return Kind::Ignore; // RTR frame.
+    const bool extended = (id & 0x80000000u) != 0;
+    if (extended && !allow_extended) return Kind::Ignore; // Not a standard data frame.
+    const unsigned raw_id = extended ? (id & 0x1fffffffu) : id;
+    if (!extended && raw_id > 0x7ff) return fail("invalid standard CAN ID");
     const unsigned length = fd ? lengths[p[8]] : std::min(unsigned(p[8]), 8u);
     // Timestamp mode is disabled. Firmware may send only the used data bytes,
     // and TX completion may contain just the 12-byte header.
     if (size < 12 + length) return fail("truncated CAN payload");
     frame = {};
-    frame.can_id = id;
+    frame.can_id = raw_id;
+    frame.extended = extended;
     frame.fd = fd;
     frame.brs = fd && (p[10] & 4);
     frame.len = static_cast<unsigned char>(length);
@@ -104,7 +119,8 @@ public:
         begin_ = 0; end_ = remaining + size; transfer_end_ = transfer_end;
         return true;
     }
-    Kind next(CanFrame& frame, unsigned& echo, const char** reason) {
+    Kind next(CanFrame& frame, unsigned& echo, const char** reason,
+              bool allow_extended = false, bool allow_warning_passive = false) {
         *reason = "";
         last_begin_ = begin_; last_size_ = end_ - begin_;
         if (!last_size_) return Kind::Incomplete;
@@ -125,7 +141,7 @@ public:
             size = last_size_;
         }
         last_size_ = size;
-        const auto kind = decode(p, size, 0, frame, echo, reason);
+        const auto kind = decode(p, size, 0, frame, echo, reason, allow_extended, allow_warning_passive);
         if (kind != Kind::Failure) begin_ += size;
         return kind;
     }
@@ -144,18 +160,17 @@ inline Limits limits(const unsigned char* p) {
     return {get32(p), get32(p+4), get32(p+8), get32(p+12),
             get32(p+16), get32(p+20), get32(p+24), get32(p+28)};
 }
-// Require an exact bitrate. Choose the closest sample point to 80%, preferring
-// more time quanta when equal. The device's advertised increment is respected.
+// Require an exact bitrate. Choose the closest sample point to target (default 80%),
+// preferring more time quanta when equal. The device's advertised increment is respected.
 inline bool timing(unsigned clock, unsigned bitrate, const Limits& l,
-                   std::array<unsigned char, 20>& result) {
+                   std::array<unsigned char, 20>& result, double target_sample_point = 0.8) {
     if (!clock || !bitrate || !l.brp_min || !l.brp_inc || !l.sjw_max ||
         !l.t1_min || !l.t2_min || l.brp_min > l.brp_max ||
         l.t1_min > l.t1_max || l.t2_min > l.t2_max ||
         l.brp_max > 65536 || l.brp_inc > 65536 || l.t1_max > 65536 || l.t2_max > 65536) return false;
     double best = std::numeric_limits<double>::infinity();
     bool found = false;
-    const unsigned first_brp = ((l.brp_min + l.brp_inc - 1) / l.brp_inc) * l.brp_inc;
-    for (unsigned brp = first_brp; brp <= l.brp_max; brp += l.brp_inc) {
+    for (unsigned brp = l.brp_min; brp <= l.brp_max; brp += l.brp_inc) {
         const auto divisor = std::uint64_t(bitrate) * brp;
         if (clock % divisor) continue;
         const auto total = clock / divisor;
@@ -163,7 +178,7 @@ inline bool timing(unsigned clock, unsigned bitrate, const Limits& l,
         for (unsigned t2 = l.t2_min; t2 <= l.t2_max && t2 + 1 < total; ++t2) {
             const unsigned t1 = static_cast<unsigned>(total - 1 - t2);
             if (t1 < l.t1_min || t1 > l.t1_max) continue;
-            const double error = std::abs(double(1 + t1) / double(total) - 0.8);
+            const double error = std::abs(double(1 + t1) / double(total) - target_sample_point);
             if (error >= best) continue;
             best = error; found = true;
             put32(result.data(), 0); // prop_seg; combined segment in phase_seg1.

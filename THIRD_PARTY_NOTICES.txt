@@ -1,0 +1,52 @@
+THIRD-PARTY SOFTWARE NOTICES AND LICENSE INFORMATION
+====================================================
+Project: roboparty_dexhand (rphand SDK)
+Version: 0.8.0 (see VERSION)
+Repository: https://github.com/Roboparty/roboparty_dexhand
+
+1. REPOSITORY LICENSE
+---------------------
+License: GNU General Public License v3.0 (GPL-3.0)
+SPDX-License-Identifier: GPL-3.0
+Full license text: see LICENSE in the repository root.
+
+Copyright Holders:
+  - Copyright (C) 2026 IcedVodka
+  - Copyright (C) 2026 wentywenty
+  - Copyright (C) 2026 cwl
+  - Copyright (C) 2026 Guangxin YANG
+  - Copyright (C) 2026 Duanle
+  - Copyright (C) 2026 RoboParty
+
+2. TRANSPORT DEPENDENCIES
+-------------------------
+`roboparty_dexhand` does not depend on `libusb` / `libusb-1.0`:
+  - Linux (`src/rphand/backends/socketcan.cpp`): uses Linux kernel SocketCAN
+    (`PF_CAN`, `linux/can*.h`) via standard OS syscalls.
+  - Windows (`src/rphand/backends/gs_usb_winusb.cpp`): uses native Windows
+    `WinUSB` (`winusb.dll`) and `SetupAPI` (`setupapi.dll`).
+
+3. BUILD, BINDING, AND OPTIONAL RUNTIME DEPENDENCIES
+----------------------------------------------------
+C++ Core Library (`rphand`, `rphand_c`):
+  - C++17 Standard Library, POSIX Threads / Win32 Threads, OS CAN/USB headers.
+
+Python Bindings (`RPHAND_BUILD_PYTHON=ON`):
+  - pybind11 (>= 2.13, BSD-3-Clause, https://github.com/pybind/pybind11)
+  - scikit-build-core (>= 0.10, Apache-2.0, https://github.com/scikit-build/scikit-build-core)
+  - CPython / Python Standard Library (>= 3.9, PSF-2.0)
+
+ROS 2 Integration (`ros2/rphand_ros`, optional Linux ROS 2 Jazzy build):
+  - `ament_cmake`, `rosidl_default_generators`, `rosidl_default_runtime`,
+    `rclcpp`, `rcl_interfaces`, `std_msgs`, `std_srvs`, `sensor_msgs`,
+    `rclpy`, `launch`, `launch_ros`, `ament_index_python` (Apache-2.0)
+
+CI / Packaging Tooling (build-time only):
+  - CMake (BSD-3-Clause), Ninja (Apache-2.0), cibuildwheel (BSD-2-Clause),
+    debhelper (GPL-2.0+).
+
+4. FIRMWARE ASSETS
+------------------
+Firmware images under `firmware/` (`DH116SL-CANFD-APP-H6E001-V1.22.upd` and
+`DH116SR-CANFD-APP-H6E001-V1.22.upd`) are provided for maintenance with DH116S
+hardware via `scripts/ota.py` / `rphand-ota`. Preserve original filenames.

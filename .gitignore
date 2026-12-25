@@ -26,4 +26,34 @@ __pycache__/
 *.py[cod]
 .venv/
 /dist/
+/wheelhouse/
 *.egg-info/
+
+# Internal / excluded documentation folders (never commit doc/docs)
+/doc/
+/docs/
+
+# Debian packaging output
+*.deb
+*.changes
+*.buildinfo
+*.dsc
+*.sha256
+/debian/.debhelper/
+/debian/files
+/debian/roboparty-dexhand/
+/debian/*.substvars
+/debian/*.log
+
+# .NET / RP Hand Studio (host/) build & publish output
+host/**/bin/
+host/**/obj/
+host/dist/
+host/tools/vision_deps/
+host/rphand_c.dll
+host/librphand_c.so
+host/librphand_c.dylib
+*.user
+*.suo
+.vs/
+

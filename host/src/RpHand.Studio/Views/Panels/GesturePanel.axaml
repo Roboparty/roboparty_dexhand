@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="RpHand.Studio.Views.Panels.GesturePanel">
+  <Grid RowDefinitions="Auto,*,Auto" Margin="8">
+    <!-- Header bar -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,8">
+      <TextBlock x:Name="LblTitle"
+                 Grid.Column="0"
+                 Text="预设手势"
+                 FontWeight="SemiBold"
+                 FontSize="13"
+                 VerticalAlignment="Center" />
+      <CheckBox x:Name="ChkLoop"
+                Grid.Column="1"
+                Content="循环播放"
+                Margin="0,0,8,0"
+                VerticalAlignment="Center" />
+      <Button x:Name="BtnStop"
+              Grid.Column="2"
+              Content="停止手势"
+              Background="#26D97706"
+              BorderBrush="#99D97706"
+              Click="OnStopClick" />
+    </Grid>
+
+    <!-- 2-column preset gesture cards -->
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,0,8">
+      <UniformGrid x:Name="GestureGrid"
+                   Columns="2"
+                   VerticalAlignment="Top" />
+    </ScrollViewer>
+
+    <!-- Active status banner -->
+    <Border x:Name="StatusBanner"
+            Grid.Row="2"
+            Padding="8,6"
+            CornerRadius="4"
+            Background="#1A2563EB">
+      <TextBlock x:Name="LblStatus"
+                 Text="就绪：点击任意手势卡片执行多步联动动作"
+                 Foreground="#2563EB"
+                 FontWeight="SemiBold"
+                 FontSize="12"
+                 TextWrapping="Wrap" />
+    </Border>
+  </Grid>
+</UserControl>

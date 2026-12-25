@@ -3,6 +3,7 @@
 // Copyright (C) 2026 wentywenty
 // Copyright (C) 2026 cwl
 // Copyright (C) 2026 Guangxin YANG
+// Copyright (C) 2026 Duanle
 
 #pragma once
 #include "../transport.hpp"
@@ -16,6 +17,7 @@ public:
     void close() override;
     bool send(unsigned, const unsigned char*, unsigned, int) override;
     int receive(CanFrame&) override;
+    void set_ota_mode(bool enabled) override;
 private:
     struct Impl;
     std::unique_ptr<Impl> impl_;

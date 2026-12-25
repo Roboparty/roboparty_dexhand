@@ -2,34 +2,21 @@ Source: roboparty-dexhand
 Section: libs
 Priority: optional
 Maintainer: RoboParty <2321901849@qq.com>
+# Standalone Linux SDK Debian package with ZERO ROS 2 build/runtime dependency.
+# Builds cleanly on Ubuntu 22.04 LTS (glibc 2.35 baseline) and Ubuntu 24.04 LTS.
+# Optional ROS 2 Jazzy integration (ros2/rphand_ros) is built separately via colcon.
 Build-Depends: debhelper-compat (= 12), cmake, pkg-config,
-               pybind11-dev, python3-dev,
-               python3-colcon-common-extensions,
-               ros-jazzy-ament-cmake,
-               ros-jazzy-rclcpp,
-               ros-jazzy-rcl-interfaces,
-               ros-jazzy-std-msgs,
-               ros-jazzy-std-srvs,
-               ros-jazzy-sensor-msgs,
-               ros-jazzy-rosidl-default-generators,
-               ros-jazzy-rosidl-default-runtime
+               pybind11-dev, python3-dev
 
 Package: roboparty-dexhand
 Architecture: any
-Depends: ${shlibs:Depends}, ${misc:Depends}, python3,
-         roboparty-base (>= 1.0.0),
-         ros-jazzy-rclcpp,
-         ros-jazzy-rcl-interfaces,
-         ros-jazzy-std-msgs,
-         ros-jazzy-std-srvs,
-         ros-jazzy-sensor-msgs,
-         ros-jazzy-rosidl-default-runtime,
-         ros-jazzy-rclpy,
-         ros-jazzy-launch,
-         ros-jazzy-launch-ros,
-         ros-jazzy-ament-index-python
-Description: RP_Hand dexterous hand SDK
- RP_Hand dexterous hand SDK for Linux and Windows CAN-FD with C++, Python and
- ROS 2 interfaces.
- Provides shared libraries, headers, Python bindings, the DH116S firmware and
- the rphand_ros node with its launch files and scripts.
+Depends: ${shlibs:Depends}, ${misc:Depends}, python3
+Description: RP_Hand dexterous hand SDK (zero ROS 2 runtime dependency)
+ RP_Hand dexterous hand SDK for Linux SocketCAN CAN-FD with C++17, C ABI
+ (librphand_c.so), diagnostic CLI (rphand-cli), and Python bindings.
+ .
+ Installs librphand.a, hidden-visibility librphand_c.so, public headers
+ (including rphand_c.h), rphand-cli, SocketCAN CAN-FD udev rules
+ (/etc/udev/rules.d/99-rphand-canfd.rules), DH116S maintenance firmware
+ images with rphand-ota, and THIRD_PARTY_NOTICES.txt without any ROS 2
+ runtime dependency.

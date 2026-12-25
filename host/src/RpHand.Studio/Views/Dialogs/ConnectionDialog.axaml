@@ -1,0 +1,123 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="RpHand.Studio.Views.Dialogs.ConnectionDialog"
+        Title="设备连接 — RP Hand Studio"
+        Width="560"
+        Height="640"
+        MinWidth="520"
+        MinHeight="500"
+        WindowStartupLocation="CenterOwner"
+        CanResize="True">
+
+  <Grid RowDefinitions="*,Auto" Margin="16">
+    <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="12">
+
+        <!-- Connection Parameters Card -->
+        <Border Classes="CardBorder" Padding="14" CornerRadius="8" BorderThickness="1" BorderBrush="#3364748B">
+          <StackPanel Spacing="10">
+            <TextBlock Text="连接参数配置" FontWeight="SemiBold" FontSize="14" />
+
+            <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+              <!-- Row 0: Backend -->
+              <TextBlock Grid.Row="0" Grid.Column="0" Text="连接方式:" VerticalAlignment="Top" Margin="0,10,10,4" />
+              <StackPanel Grid.Row="0" Grid.Column="1" Spacing="3" Margin="0,4">
+                <ComboBox x:Name="CmbBackend" HorizontalAlignment="Stretch"
+                          SelectionChanged="OnBackendSelectionChanged" />
+                <TextBlock x:Name="LblBackendSupportBadge" FontSize="11" TextWrapping="Wrap" Foreground="#64748B" />
+              </StackPanel>
+
+              <!-- Row 1: Hand Model -->
+              <TextBlock Grid.Row="1" Grid.Column="0" Text="灵巧手型号:" VerticalAlignment="Center" Margin="0,4,10,4" />
+              <ComboBox Grid.Row="1" Grid.Column="1" x:Name="CmbHandModel" HorizontalAlignment="Stretch" Margin="0,4" />
+
+              <!-- Row 2: DryRun Hand Side -->
+              <TextBlock Grid.Row="2" Grid.Column="0" x:Name="LblDryRunSide" Text="仿真左右手:" VerticalAlignment="Center" Margin="0,4,10,4" />
+              <ComboBox Grid.Row="2" Grid.Column="1" x:Name="CmbDryRunSide" HorizontalAlignment="Stretch" Margin="0,4" />
+
+              <!-- Row 3: USB Adapter -->
+              <TextBlock Grid.Row="3" Grid.Column="0" x:Name="LblUsbAdapter" Text="USB 适配器:" VerticalAlignment="Center" Margin="0,4,10,4" />
+              <StackPanel Grid.Row="3" Grid.Column="1" x:Name="PnlUsbAdapter" Spacing="6" Margin="0,4">
+                <Grid ColumnDefinitions="*,Auto">
+                  <ComboBox Grid.Column="0" x:Name="CmbAdapters" HorizontalAlignment="Stretch" Margin="0,0,6,0"
+                            SelectionChanged="OnAdapterSelectionChanged" />
+                  <Button Grid.Column="1" x:Name="BtnRefreshAdapters" Content="刷新适配器" Click="OnRefreshAdaptersClick" />
+                </Grid>
+                <TextBox x:Name="TxtSerial" Watermark="USB 适配器序列号 (可自动选择或手动输入)" />
+                <TextBlock x:Name="LblAdapterStatus" FontSize="11.5" TextWrapping="Wrap" Foreground="#64748B" />
+              </StackPanel>
+
+              <!-- Row 4: SocketCAN Interface -->
+              <TextBlock Grid.Row="4" Grid.Column="0" x:Name="LblSocketCan" Text="SocketCAN 接口:" VerticalAlignment="Center" Margin="0,4,10,4" />
+              <TextBox Grid.Row="4" Grid.Column="1" x:Name="TxtInterface" Watermark="例如 can0" Margin="0,4" />
+
+              <!-- Row 5: Node ID -->
+              <TextBlock Grid.Row="5" Grid.Column="0" Text="Node ID (1~127):" VerticalAlignment="Center" Margin="0,4,10,4" />
+              <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Spacing="10" Margin="0,4">
+                <NumericUpDown x:Name="SpnNodeId" Minimum="1" Maximum="127" Increment="1" Value="1"
+                               FormatString="0" Width="104" ValueChanged="OnConfigFieldChanged" />
+                <TextBlock Text="常用: 右手 1 / 左手 2 / 厂测 6" VerticalAlignment="Center"
+                           FontSize="11.5" Foreground="#64748B" />
+              </StackPanel>
+
+              <!-- Row 6: Baudrate Preset -->
+              <TextBlock Grid.Row="6" Grid.Column="0" Text="波特率预设:" VerticalAlignment="Center" Margin="0,4,10,4" />
+              <ComboBox Grid.Row="6" Grid.Column="1" x:Name="CmbBaudPreset" HorizontalAlignment="Stretch" Margin="0,4"
+                        SelectionChanged="OnConfigComboChanged" />
+
+              <!-- Row 7: Sample Point Preset -->
+              <TextBlock Grid.Row="7" Grid.Column="0" Text="CANFD 采样点:" VerticalAlignment="Center" Margin="0,4,10,4" />
+              <StackPanel Grid.Row="7" Grid.Column="1" Spacing="2" Margin="0,4">
+                <ComboBox x:Name="CmbSamplePoint" HorizontalAlignment="Stretch"
+                          SelectionChanged="OnSamplePointChanged" />
+                <TextBlock x:Name="LblSamplePointDetail" FontSize="11" Foreground="#64748B" />
+              </StackPanel>
+
+              <!-- Row 8: Feedback Rate Preset -->
+              <TextBlock Grid.Row="8" Grid.Column="0" Text="反馈上报频率:" VerticalAlignment="Center" Margin="0,4,10,4" />
+              <ComboBox Grid.Row="8" Grid.Column="1" x:Name="CmbFeedbackRate" HorizontalAlignment="Stretch" Margin="0,4"
+                        SelectionChanged="OnConfigComboChanged" />
+
+              <!-- Row 9: Expected Hand Direction Identity Check -->
+              <TextBlock Grid.Row="9" Grid.Column="0" Text="期望手别校验:" VerticalAlignment="Center" Margin="0,4,10,4" />
+              <ComboBox Grid.Row="9" Grid.Column="1" x:Name="CmbExpectedDirection" HorizontalAlignment="Stretch" Margin="0,4"
+                        SelectionChanged="OnConfigComboChanged" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- Bus Node Auto-Scan Card -->
+        <Border Classes="CardBorder" Padding="14" CornerRadius="8" BorderThickness="1" BorderBrush="#3364748B">
+          <StackPanel Spacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Grid.Column="0" Spacing="2">
+                <TextBlock Text="总线节点自动扫描 (Node 1~16)" FontWeight="SemiBold" FontSize="13.5" />
+                <TextBlock Text="单击或双击扫描结果即可自动填充 Node ID 与波特率" FontSize="11.5" Foreground="#64748B" />
+              </StackPanel>
+              <Button Grid.Column="1" x:Name="BtnScanNodes" Content="扫描总线节点"
+                      Classes="SuccessBtn" VerticalAlignment="Center" Click="OnScanNodesClick" />
+            </Grid>
+
+            <TextBlock x:Name="LblNodeScanStatus" Text="点击「扫描总线节点」自动发现当前总线上的在线灵巧手。"
+                       FontSize="11.5" Foreground="#64748B" TextWrapping="Wrap" />
+
+            <ListBox x:Name="LstScannedNodes" Height="112"
+                     SelectionChanged="OnScannedNodeSelected"
+                     DoubleTapped="OnScannedNodeDoubleTapped" />
+          </StackPanel>
+        </Border>
+
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Footer Buttons -->
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="0,12,0,0">
+      <TextBlock Grid.Column="0" x:Name="LblFooterSummary" VerticalAlignment="Center"
+                 FontSize="11.5" Foreground="#64748B" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" />
+      <Button Grid.Column="1" x:Name="BtnConnect" Content="连接" Classes="PrimaryBtn"
+              MinWidth="92" Margin="0,0,8,0" IsDefault="True" Click="OnConnectClick" />
+      <Button Grid.Column="2" x:Name="BtnCancel" Content="取消"
+              MinWidth="84" IsCancel="True" Click="OnCancelClick" />
+    </Grid>
+  </Grid>
+</Window>

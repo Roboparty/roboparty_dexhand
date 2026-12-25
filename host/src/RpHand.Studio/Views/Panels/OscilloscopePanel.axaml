@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:scott="clr-namespace:ScottPlot.Avalonia;assembly=ScottPlot.Avalonia"
+             x:Class="RpHand.Studio.Views.Panels.OscilloscopePanel">
+  <Grid RowDefinitions="Auto,*" Margin="6">
+    <!-- Toolbar (WrapPanel prevents right-edge clipping on 1024-1280px displays) -->
+    <WrapPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,4">
+      <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="0,0,10,4">
+        <TextBlock x:Name="LblChannel"
+                   Text="波形通道:"
+                   VerticalAlignment="Center" />
+        <ComboBox x:Name="CmbMetric"
+                  MinWidth="156"
+                  SelectedIndex="0"
+                  SelectionChanged="OnMetricChanged">
+          <ComboBoxItem x:Name="ItemPos" Content="实际位置 (0~10000)" Tag="pos" />
+          <ComboBoxItem x:Name="ItemAng" Content="实时角度 (°)" Tag="ang" />
+          <ComboBoxItem x:Name="ItemCur" Content="电机电流 (mA)" Tag="cur" />
+          <ComboBoxItem x:Name="ItemVel" Content="关节速度" Tag="vel" />
+        </ComboBox>
+      </StackPanel>
+
+      <StackPanel x:Name="AxisChecksPanel"
+                  Orientation="Horizontal"
+                  Spacing="8"
+                  VerticalAlignment="Center"
+                  Margin="0,0,12,4" />
+
+      <StackPanel Orientation="Horizontal"
+                  Spacing="6"
+                  VerticalAlignment="Center"
+                  Margin="0,0,0,4">
+        <CheckBox x:Name="ChkAutoScale"
+                  Content="自动缩放"
+                  IsChecked="True"
+                  VerticalAlignment="Center"
+                  IsCheckedChanged="OnAutoScaleToggled" />
+        <Button x:Name="BtnResetZoom"
+                Content="重置视角"
+                Click="OnResetZoomClick" />
+        <ToggleButton x:Name="BtnPause"
+                      Content="暂停"
+                      IsCheckedChanged="OnPauseToggled" />
+        <Button x:Name="BtnClear"
+                Content="清空"
+                Click="OnClearClick" />
+        <Button x:Name="BtnExport"
+                Content="导出 CSV"
+                Click="OnExportCsvClick" />
+      </StackPanel>
+    </WrapPanel>
+
+    <!-- ScottPlot 5 AvaPlot -->
+    <scott:AvaPlot x:Name="OscPlot" Grid.Row="1" />
+  </Grid>
+</UserControl>

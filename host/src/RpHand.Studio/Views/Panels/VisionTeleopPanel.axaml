@@ -1,0 +1,226 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="RpHand.Studio.Views.Panels.VisionTeleopPanel">
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="6">
+    <!-- Top Control Bar -->
+    <Border Grid.Row="0"
+            Margin="0,0,0,6"
+            Padding="10,6"
+            CornerRadius="6"
+            BorderThickness="1"
+            BorderBrush="#4794A3B8"
+            Background="#1A94A3B8">
+      <WrapPanel Orientation="Horizontal">
+        <TextBlock x:Name="LblTitle"
+                   Text="视觉遥操模式（单手摄像头追踪）"
+                   FontWeight="Bold"
+                   FontSize="13"
+                   VerticalAlignment="Center"
+                   Margin="0,0,8,4" />
+
+        <Border x:Name="BadgeBorder"
+                CornerRadius="10"
+                BorderThickness="1"
+                BorderBrush="#7AD97706"
+                Background="#29D97706"
+                Padding="10,2"
+                VerticalAlignment="Center"
+                Margin="0,0,10,4">
+          <TextBlock x:Name="LblBadge"
+                     Text="▲ 安全门禁未就绪"
+                     Foreground="#D97706"
+                     FontWeight="Bold"
+                     FontSize="11.5" />
+        </Border>
+
+        <TextBlock x:Name="LblCamera"
+                   Text="摄像头:"
+                   VerticalAlignment="Center"
+                   Margin="0,0,4,4" />
+        <ComboBox x:Name="CmbCamera"
+                  MinWidth="150"
+                  MaxWidth="230"
+                  Margin="0,0,4,4" />
+        <Button x:Name="BtnRefreshCam"
+                Content="刷新"
+                Margin="0,0,8,4"
+                Click="OnRefreshCamerasClick" />
+
+        <ToggleButton x:Name="BtnStartStop"
+                      Content="开始追踪"
+                      MinWidth="92"
+                      HorizontalContentAlignment="Center"
+                      Margin="0,0,8,4"
+                      Classes="accent"
+                      IsCheckedChanged="OnStartStopToggled" />
+
+        <CheckBox x:Name="ChkMirror"
+                  Content="镜像画面"
+                  IsChecked="True"
+                  VerticalAlignment="Center"
+                  Margin="0,0,8,4"
+                  IsCheckedChanged="OnMirrorToggled" />
+
+        <TextBlock x:Name="LblPreset"
+                   Text="滤波:"
+                   VerticalAlignment="Center"
+                   Margin="0,0,4,4" />
+        <ComboBox x:Name="CmbPreset"
+                  MinWidth="104"
+                  Margin="0,0,10,4"
+                  SelectedIndex="1"
+                  SelectionChanged="OnPresetChanged">
+          <ComboBoxItem x:Name="ItemPresetSmooth" Content="稳健平滑" Tag="smooth" />
+          <ComboBoxItem x:Name="ItemPresetBalanced" Content="均衡响应" Tag="balanced" />
+          <ComboBoxItem x:Name="ItemPresetFast" Content="快速跟随" Tag="fast" />
+        </ComboBox>
+
+        <Button x:Name="BtnEStop"
+                Content="急停"
+                Background="#DC2626"
+                Foreground="White"
+                FontWeight="Bold"
+                Margin="0,0,6,4"
+                Click="OnEStopClick" />
+
+        <Button x:Name="BtnExit"
+                Content="退出视觉遥操"
+                Margin="0,0,0,4"
+                Click="OnExitClick" />
+      </WrapPanel>
+    </Border>
+
+    <!-- 7-Stage Safety Precheck Bar -->
+    <Border x:Name="PrecheckBar"
+            Grid.Row="1"
+            Margin="0,0,0,6"
+            Padding="10,7"
+            CornerRadius="6"
+            BorderThickness="1"
+            BorderBrush="#8CD97706"
+            Background="#1FD97706"
+            IsVisible="False">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <Border x:Name="PrecheckIconBorder"
+                Grid.Column="0"
+                Width="20" Height="20"
+                CornerRadius="10"
+                Background="#D97706"
+                VerticalAlignment="Center"
+                Margin="0,0,8,0">
+          <TextBlock Text="!"
+                     Foreground="White"
+                     FontWeight="Bold"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center" />
+        </Border>
+
+        <TextBlock x:Name="LblPrecheckMsg"
+                   Grid.Column="1"
+                   FontWeight="SemiBold"
+                   TextWrapping="Wrap"
+                   VerticalAlignment="Center"
+                   Margin="0,0,8,0" />
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button x:Name="BtnActConnectReal"
+                  Content="连接真机..."
+                  IsVisible="False"
+                  Classes="accent"
+                  Click="OnConnectRealClick" />
+          <Button x:Name="BtnActDryRun"
+                  Content="DryRun 仿真预览"
+                  IsVisible="False"
+                  Background="#26059669"
+                  BorderBrush="#99059669"
+                  Click="OnConnectDryRunClick" />
+          <Button x:Name="BtnActRecoverLink"
+                  Content="一键重连"
+                  IsVisible="False"
+                  Background="#26D97706"
+                  BorderBrush="#99D97706"
+                  Click="OnRecoverLinkClick" />
+          <Button x:Name="BtnActReleaseEStop"
+                  Content="解除急停"
+                  IsVisible="False"
+                  Background="#26D97706"
+                  BorderBrush="#99D97706"
+                  Click="OnReleaseEStopClick" />
+          <Button x:Name="BtnActClearFaults"
+                  Content="一键清报警"
+                  IsVisible="False"
+                  Background="#26D97706"
+                  BorderBrush="#99D97706"
+                  Click="OnClearFaultsClick" />
+          <Button x:Name="BtnActEnableHome"
+                  Content="安全使能并回零"
+                  IsVisible="False"
+                  Classes="accent"
+                  Click="OnEnableAndHomeClick" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Live Camera Preview Canvas -->
+    <Border Grid.Row="2"
+            Margin="0,0,0,6"
+            Background="#0B1120"
+            BorderBrush="#334155"
+            BorderThickness="1"
+            CornerRadius="6"
+            ClipToBounds="True"
+            MinHeight="220">
+      <Grid>
+        <Image x:Name="ImgCamera"
+               Stretch="Uniform"
+               HorizontalAlignment="Center"
+               VerticalAlignment="Center" />
+        <TextBlock x:Name="LblPlaceholder"
+                   Text="点击「开始追踪」开启本地/USB摄像头手部识别&#x0a;（v1 单手模式：左侧实时画面，右侧 3D 同步）"
+                   Foreground="#94A3B8"
+                   FontSize="13"
+                   TextAlignment="Center"
+                   TextWrapping="Wrap"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   Margin="16" />
+      </Grid>
+    </Border>
+
+    <!-- Bottom Telemetry Strip -->
+    <Border Grid.Row="3"
+            Padding="10,7"
+            CornerRadius="6"
+            Background="#E00F172A"
+            BorderBrush="#334155"
+            BorderThickness="1">
+      <StackPanel Spacing="6">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock x:Name="LblTelemetryStatus"
+                     Grid.Column="0"
+                     Text="待机（未开启追踪）"
+                     Foreground="#94A3B8"
+                     FontWeight="SemiBold"
+                     FontSize="12"
+                     VerticalAlignment="Center" />
+          <Border x:Name="PinchBadge"
+                  Grid.Column="1"
+                  IsVisible="False"
+                  Background="#47F97316"
+                  BorderBrush="#F97316"
+                  BorderThickness="1"
+                  CornerRadius="9"
+                  Padding="8,1">
+            <TextBlock x:Name="LblPinch"
+                       Foreground="#FED7AA"
+                       FontWeight="Bold"
+                       FontSize="11.5" />
+          </Border>
+        </Grid>
+
+        <!-- 6-axis retargeted target bars (2 rows x 3 columns) -->
+        <UniformGrid x:Name="TelemetryAxesGrid" Columns="3" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

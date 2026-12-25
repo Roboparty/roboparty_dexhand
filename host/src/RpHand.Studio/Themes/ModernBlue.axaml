@@ -1,0 +1,76 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Modern Blue Palette (ported faithfully from rphand_host/theme.py MODERN_BLUE_QSS) -->
+  <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F3F6FA" />
+  <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="SurfaceAltBrush" Color="#F8FAFC" />
+  <SolidColorBrush x:Key="PanelHeaderBrush" Color="#E2E8F0" />
+  <SolidColorBrush x:Key="BorderBrush" Color="#CBD5E1" />
+  <SolidColorBrush x:Key="BorderSubtleBrush" Color="#E2E8F0" />
+
+  <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1E293B" />
+  <SolidColorBrush x:Key="TextSecondaryBrush" Color="#64748B" />
+  <SolidColorBrush x:Key="TextMutedBrush" Color="#94A3B8" />
+
+  <SolidColorBrush x:Key="AccentBrush" Color="#1D4ED8" />
+  <SolidColorBrush x:Key="AccentHoverBrush" Color="#2563EB" />
+  <SolidColorBrush x:Key="AccentPressedBrush" Color="#1E40AF" />
+  <SolidColorBrush x:Key="AccentBorderBrush" Color="#1E40AF" />
+  <SolidColorBrush x:Key="AccentDisabledBrush" Color="#93C5FD" />
+  <SolidColorBrush x:Key="AccentSoftBrush" Color="#EFF6FF" />
+
+  <SolidColorBrush x:Key="SuccessBrush" Color="#059669" />
+  <SolidColorBrush x:Key="SuccessHoverBrush" Color="#10B981" />
+  <SolidColorBrush x:Key="SuccessBorderBrush" Color="#047857" />
+
+  <SolidColorBrush x:Key="WarningBrush" Color="#D97706" />
+  <SolidColorBrush x:Key="WarningHoverBrush" Color="#F59E0B" />
+  <SolidColorBrush x:Key="WarningBorderBrush" Color="#B45309" />
+
+  <SolidColorBrush x:Key="DangerBrush" Color="#DC2626" />
+  <SolidColorBrush x:Key="DangerHoverBrush" Color="#EF4444" />
+  <SolidColorBrush x:Key="DangerBorderBrush" Color="#991B1B" />
+  <SolidColorBrush x:Key="DangerActiveBrush" Color="#7F1D1D" />
+  <SolidColorBrush x:Key="DangerActiveBorderBrush" Color="#FCA5A5" />
+
+  <!-- Ribbon & Workspace Tabs -->
+  <SolidColorBrush x:Key="RibbonBackgroundBrush" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="RibbonGroupBackgroundBrush" Color="#F8FAFC" />
+  <SolidColorBrush x:Key="RibbonTabBackgroundBrush" Color="#F1F5F9" />
+  <SolidColorBrush x:Key="RibbonTabForegroundBrush" Color="#334155" />
+  <SolidColorBrush x:Key="RibbonTabSelectedBg" Color="#1D4ED8" />
+  <SolidColorBrush x:Key="RibbonTabSelectedFg" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="RibbonTabHoverBg" Color="#DBEAFE" />
+  <SolidColorBrush x:Key="RibbonTabHoverFg" Color="#1E40AF" />
+
+  <SolidColorBrush x:Key="WorkspaceTabBg" Color="#E2E8F0" />
+  <SolidColorBrush x:Key="WorkspaceTabFg" Color="#334155" />
+  <SolidColorBrush x:Key="WorkspaceTabSelectedBg" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="WorkspaceTabSelectedFg" Color="#1D4ED8" />
+
+  <!-- Brand Badge -->
+  <SolidColorBrush x:Key="BrandBadgeBg" Color="#1D4ED8" />
+  <SolidColorBrush x:Key="BrandBadgeSubFg" Color="#BFDBFE" />
+
+  <!-- Interactive Controls -->
+  <SolidColorBrush x:Key="ButtonBgBrush" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="ButtonHoverBgBrush" Color="#EFF6FF" />
+  <SolidColorBrush x:Key="ButtonHoverBorderBrush" Color="#3B82F6" />
+  <SolidColorBrush x:Key="ButtonHoverFgBrush" Color="#1D4ED8" />
+  <SolidColorBrush x:Key="ButtonPressedBgBrush" Color="#DBEAFE" />
+  <SolidColorBrush x:Key="ButtonDisabledBgBrush" Color="#F1F5F9" />
+  <SolidColorBrush x:Key="ButtonDisabledFgBrush" Color="#94A3B8" />
+  <SolidColorBrush x:Key="InputBgBrush" Color="#FFFFFF" />
+
+  <!-- Cards, Badges & Splitters -->
+  <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFF" />
+  <SolidColorBrush x:Key="StatusBadgeBgBrush" Color="#1E293B" />
+  <SolidColorBrush x:Key="StatusBadgeBorderBrush" Color="#334155" />
+  <SolidColorBrush x:Key="SplitterBrush" Color="#CBD5E1" />
+  <SolidColorBrush x:Key="SplitterHoverBrush" Color="#2563EB" />
+
+  <!-- Status Bar -->
+  <SolidColorBrush x:Key="StatusBarBgBrush" Color="#0F172A" />
+  <SolidColorBrush x:Key="StatusBarFgBrush" Color="#E2E8F0" />
+  <SolidColorBrush x:Key="StatusBarBorderBrush" Color="#1E293B" />
+</ResourceDictionary>

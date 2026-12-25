@@ -23,16 +23,69 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, windows-2022]
+        os: [ubuntu-22.04, ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - name: Configure C++
-        run: cmake -S . -B build/check -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S . -B build/check -DCMAKE_BUILD_TYPE=Release -DRPHAND_BUILD_TESTS=ON -DRPHAND_BUILD_CLI=ON
       - name: Build C++
         run: cmake --build build/check --config Release --parallel 2
+      - name: Test C++
+        run: ctest --test-dir build/check --output-on-failure -C Release
       - name: Install C++
         run: cmake --install build/check --config Release --prefix "${{ github.workspace }}/install/check"
+      - name: Smoke test rphand-cli
+        shell: bash
+        run: |
+          CLI="${{ github.workspace }}/install/check/bin/rphand-cli"
+          if [ -f "${CLI}.exe" ]; then CLI="${CLI}.exe"; fi
+          "$CLI" --help
+          "$CLI" version
+          "$CLI" joints
+      - name: Verify librphand_c.so symbol visibility, glibc baseline, and install layout
+        if: runner.os == 'Linux'
+        run: |
+          PREFIX="${{ github.workspace }}/install/check"
+          LIB=$(find "$PREFIX" -name 'librphand_c.so*' -type f | head -n 1)
+          test -n "$LIB"
+          test -f "$PREFIX/include/rphand/rphand_c.h"
+          test -f "$PREFIX/share/rphand/THIRD_PARTY_NOTICES.txt"
+          test -f "$PREFIX/share/rphand/udev/99-rphand-canfd.rules"
+
+          SYMS=$(nm -D --defined-only -P "$LIB" | awk '{print $1}' | grep -Ev '^(_init|_fini|__bss_start|_edata|_end)$' || true)
+          echo "$SYMS"
+          test -n "$SYMS"
+          BAD=$(echo "$SYMS" | grep -Ev '^rphand_' || true)
+          if [ -n "$BAD" ]; then
+            echo "::error::Unexpected exported symbols in $LIB:"
+            echo "$BAD"
+            exit 1
+          fi
+
+          NEEDED=$(readelf -d "$LIB" | grep '(NEEDED)' || true)
+          echo "$NEEDED"
+          if echo "$NEEDED" | grep -iE 'libusb|ros|rcl|ament'; then
+            echo "::error::Forbidden dynamic dependency detected in $LIB"
+            exit 1
+          fi
+
+          if [ "${{ matrix.os }}" = "ubuntu-22.04" ]; then
+            HIGH_GLIBC=$(readelf --version-info "$LIB" | grep -oE 'GLIBC_[0-9]+\.[0-9]+' | sort -u | awk -F'[_.]' '($2 > 2) || ($2 == 2 && $3 > 35)' || true)
+            if [ -n "$HIGH_GLIBC" ]; then
+              echo "::error::glibc symbol exceeds Ubuntu 22.04 (2.35) baseline:"
+              echo "$HIGH_GLIBC"
+              exit 1
+            fi
+          fi
+      - name: Verify installed C++ SDK
+        if: runner.os == 'Linux'
+        run: |
+          cmake -S tests -B build/install-check \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_PREFIX_PATH="${{ github.workspace }}/install/check"
+          cmake --build build/install-check --config Release --parallel 2
+          ctest --test-dir build/install-check --output-on-failure -C Release
 
   python:
     needs: version
@@ -54,7 +107,8 @@ jobs:
       - name: Install from wheel
         run: python -m pip install --no-index --find-links dist rphand
       - name: Import smoke test
-        run: python -c "import rphand; print(rphand.__file__)"
+        run: |
+          python -c "import pathlib, rphand; expected = pathlib.Path('VERSION').read_text(encoding='utf-8').strip(); print(rphand.__version__, rphand.__file__); assert rphand.__version__ == expected, f'{rphand.__version__} != {expected}'"
 
   ros2-jazzy:
     needs: version
@@ -129,7 +183,7 @@ jobs:
           if-no-files-found: error
 
   pypi:
-    needs: wheels
+    needs: [version, cpp, python, ros2-jazzy, wheels]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     environment: pypi

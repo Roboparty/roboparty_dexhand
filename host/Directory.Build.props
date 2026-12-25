@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <HostVersionFile>$(MSBuildThisFileDirectory)VERSION</HostVersionFile>
+    <Version Condition="Exists('$(HostVersionFile)')">$([System.IO.File]::ReadAllText('$(HostVersionFile)').Trim())</Version>
+    <Version Condition="'$(Version)' == ''">0.3.0</Version>
+    <AssemblyVersion>$(Version).0</AssemblyVersion>
+    <FileVersion>$(Version).0</FileVersion>
+    <Company>Roboparty</Company>
+    <Product>RP Hand Studio</Product>
+    <Deterministic>true</Deterministic>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

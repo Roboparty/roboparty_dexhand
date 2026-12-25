@@ -3,6 +3,7 @@
 # Copyright (C) 2026 wentywenty
 # Copyright (C) 2026 cwl
 # Copyright (C) 2026 Guangxin YANG
+# Copyright (C) 2026 Duanle
 
 cmake_minimum_required(VERSION 3.16)
 project(rphand_ros LANGUAGES C CXX)
@@ -30,8 +31,8 @@ rosidl_get_typesupport_target(typesupport ${PROJECT_NAME} rosidl_typesupport_cpp
 target_link_libraries(rphand_node "${typesupport}")
 rphand_runtime(rphand_node "$ORIGIN/..")
 install(TARGETS rphand_node DESTINATION lib/${PROJECT_NAME})
-install(PROGRAMS scripts/command.py scripts/wave.py scripts/rphand_joy_mapper.py DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS scripts/command.py scripts/wave.py scripts/rphand_joy_mapper.py scripts/state_to_joint_state.py DESTINATION lib/${PROJECT_NAME})
 install(FILES scripts/wave_motion.py DESTINATION lib/${PROJECT_NAME})
-install(DIRECTORY launch config DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY launch config urdf meshes DESTINATION share/${PROJECT_NAME})
 ament_export_dependencies(rosidl_default_runtime)
 ament_package()

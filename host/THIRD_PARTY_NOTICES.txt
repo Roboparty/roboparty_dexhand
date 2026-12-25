@@ -1,0 +1,304 @@
+RP Hand Studio (.NET 10 LTS + Avalonia UI 11.x Core)
+THIRD-PARTY OPEN-SOURCE SOFTWARE NOTICES
+========================================================================
+
+This distribution contains zero Qt / PySide6 / LGPL / GPL GUI components.
+All third-party .NET / UI packages below are verified against the
+project permissive license allowlist (MIT / Apache-2.0 / BSD-3-Clause).
+
+Core Runtime:
+  - .NET 10 LTS Runtime & Base Class Library — MIT License (Microsoft Corporation)
+    https://github.com/dotnet/runtime
+
+Resolved NuGet Packages:
+------------------------------------------------------------------------
+Package: Avalonia 11.2.7
+  License:   MIT
+  Authors:   Avalonia Team
+  Copyright: Copyright 2013-2025 © The AvaloniaUI Project
+  URL:       https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+
+Package: Avalonia.Angle.Windows.Natives 2.1.22045.20230930
+  License:   BSD-3-Clause
+  Authors:   Avalonia Team
+  Copyright: Copyright 2013-2023 © The AvaloniaUI Project
+  URL:       https://avaloniaui.net/
+
+Package: Avalonia.BuildServices 0.0.31
+  License:   MIT
+  Authors:   Avalonia Team
+  Copyright: Copyright 2023-2024 © The AvaloniaUI Project
+  URL:       https://avaloniaui.net/
+
+Package: Avalonia.Controls.DataGrid 11.2.7
+  License:   MIT
+  Authors:   Avalonia Team
+  Copyright: Copyright 2013-2025 © The AvaloniaUI Project
+  URL:       https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+
+Package: Avalonia.Desktop 11.2.7
+  License:   MIT
+  Authors:   Avalonia Team
+  Copyright: Copyright 2013-2025 © The AvaloniaUI Project
+  URL:       https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+
+Package: Avalonia.Fonts.Inter 11.2.7
+  License:   MIT
+  Authors:   Avalonia Team
+  Copyright: Copyright 2013-2025 © The AvaloniaUI Project
+  URL:       https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+
+Package: Avalonia.FreeDesktop 11.2.7
+  License:   MIT
+  Authors:   Avalonia Team
+  Copyright: Copyright 2013-2025 © The AvaloniaUI Project
+  URL:       https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+
+Package: Avalonia.Native 11.2.7
+  License:   MIT
+  Authors:   Avalonia Team
+  Copyright: Copyright 2013-2025 © The AvaloniaUI Project
+  URL:       https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+
+Package: Avalonia.Remote.Protocol 11.2.7
+  License:   MIT
+  Authors:   Avalonia Team
+  Copyright: Copyright 2013-2025 © The AvaloniaUI Project
+  URL:       https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+
+Package: Avalonia.Skia 11.2.7
+  License:   MIT
+  Authors:   Avalonia Team
+  Copyright: Copyright 2013-2025 © The AvaloniaUI Project
+  URL:       https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+
+Package: Avalonia.Themes.Fluent 11.2.7
+  License:   MIT
+  Authors:   Avalonia Team
+  Copyright: Copyright 2013-2025 © The AvaloniaUI Project
+  URL:       https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+
+Package: Avalonia.Win32 11.2.7
+  License:   MIT
+  Authors:   Avalonia Team
+  Copyright: Copyright 2013-2025 © The AvaloniaUI Project
+  URL:       https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+
+Package: Avalonia.X11 11.2.7
+  License:   MIT
+  Authors:   Avalonia Team
+  Copyright: Copyright 2013-2025 © The AvaloniaUI Project
+  URL:       https://avaloniaui.net/?utm_source=nuget&utm_medium=referral&utm_content=project_homepage_link
+
+Package: CommunityToolkit.Mvvm 8.4.0
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: (c) .NET Foundation and Contributors. All rights reserved.
+  URL:       https://github.com/CommunityToolkit/dotnet
+
+Package: HarfBuzzSharp 7.3.0.3
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: © Microsoft Corporation. All rights reserved.
+  URL:       https://go.microsoft.com/fwlink/?linkid=868515
+
+Package: HarfBuzzSharp.NativeAssets.Linux 7.3.0.3
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: © Microsoft Corporation. All rights reserved.
+  URL:       https://go.microsoft.com/fwlink/?linkid=868515
+
+Package: HarfBuzzSharp.NativeAssets.WebAssembly 7.3.0.3
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: © Microsoft Corporation. All rights reserved.
+  URL:       https://go.microsoft.com/fwlink/?linkid=868515
+
+Package: HarfBuzzSharp.NativeAssets.Win32 7.3.0.3
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: © Microsoft Corporation. All rights reserved.
+  URL:       https://go.microsoft.com/fwlink/?linkid=868515
+
+Package: HarfBuzzSharp.NativeAssets.macOS 7.3.0.3
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: © Microsoft Corporation. All rights reserved.
+  URL:       https://go.microsoft.com/fwlink/?linkid=868515
+
+Package: MicroCom.Runtime 0.11.0
+  License:   MIT
+  Authors:   MicroCom.Runtime
+  Copyright: Copyright 2021 © Nikita Tsukanov
+
+Package: Microsoft.CodeCoverage 17.13.0
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: © Microsoft Corporation. All rights reserved.
+  URL:       https://github.com/microsoft/vstest
+
+Package: Microsoft.DotNet.PlatformAbstractions 3.1.6
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: © Microsoft Corporation. All rights reserved.
+  URL:       https://dot.net/
+
+Package: Microsoft.Extensions.DependencyModel 8.0.0
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: © Microsoft Corporation. All rights reserved.
+  URL:       https://dot.net/
+
+Package: Microsoft.NET.Test.Sdk 17.13.0
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: © Microsoft Corporation. All rights reserved.
+  URL:       https://github.com/microsoft/vstest
+
+Package: Microsoft.TestPlatform.ObjectModel 17.13.0
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: © Microsoft Corporation. All rights reserved.
+  URL:       https://github.com/microsoft/vstest
+
+Package: Microsoft.TestPlatform.TestHost 17.13.0
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: © Microsoft Corporation. All rights reserved.
+  URL:       https://github.com/microsoft/vstest
+
+Package: Newtonsoft.Json 13.0.1
+  License:   MIT
+  Authors:   James Newton-King
+  Copyright: Copyright © James Newton-King 2008
+  URL:       https://www.newtonsoft.com/json
+
+Package: ScottPlot 5.0.55
+  License:   MIT
+  Authors:   Scott Harden
+  Copyright: Copyright (c) Scott Harden / Harden Technologies, LLC
+  URL:       https://scottplot.net/
+
+Package: ScottPlot.Avalonia 5.0.55
+  License:   MIT
+  Authors:   Scott Harden
+  Copyright: Copyright (c) Scott Harden / Harden Technologies, LLC
+  URL:       https://scottplot.net/
+
+Package: Silk.NET.Core 2.22.0
+  License:   MIT
+  Authors:   .NET Foundation and Contributors
+
+Package: Silk.NET.Maths 2.22.0
+  License:   MIT
+  Authors:   .NET Foundation and Contributors
+
+Package: Silk.NET.OpenGL 2.22.0
+  License:   MIT
+  Authors:   .NET Foundation and Contributors
+
+Package: Silk.NET.OpenGLES 2.22.0
+  License:   MIT
+  Authors:   .NET Foundation and Contributors
+
+Package: SkiaSharp 2.88.9
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: © Microsoft Corporation. All rights reserved.
+  URL:       https://go.microsoft.com/fwlink/?linkid=868515
+
+Package: SkiaSharp.HarfBuzz 2.88.9
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: © Microsoft Corporation. All rights reserved.
+  URL:       https://go.microsoft.com/fwlink/?linkid=868515
+
+Package: SkiaSharp.NativeAssets.Linux 2.88.9
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: © Microsoft Corporation. All rights reserved.
+  URL:       https://go.microsoft.com/fwlink/?linkid=868515
+
+Package: SkiaSharp.NativeAssets.Linux.NoDependencies 2.88.9
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: © Microsoft Corporation. All rights reserved.
+  URL:       https://go.microsoft.com/fwlink/?linkid=868515
+
+Package: SkiaSharp.NativeAssets.WebAssembly 2.88.9
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: © Microsoft Corporation. All rights reserved.
+  URL:       https://go.microsoft.com/fwlink/?linkid=868515
+
+Package: SkiaSharp.NativeAssets.Win32 2.88.9
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: © Microsoft Corporation. All rights reserved.
+  URL:       https://go.microsoft.com/fwlink/?linkid=868515
+
+Package: SkiaSharp.NativeAssets.macOS 2.88.9
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: © Microsoft Corporation. All rights reserved.
+  URL:       https://go.microsoft.com/fwlink/?linkid=868515
+
+Package: System.Text.Encoding.CodePages 10.0.0
+  License:   MIT
+  Authors:   Microsoft
+  Copyright: © Microsoft Corporation. All rights reserved.
+  URL:       https://dot.net/
+
+Package: Tmds.DBus.Protocol 0.20.0
+  License:   MIT
+  Authors:   Tom Deseyn
+  Copyright: Tom Deseyn
+
+Package: YamlDotNet 16.3.0
+  License:   MIT
+  Authors:   Antoine Aubry
+  Copyright: Copyright (c) Antoine Aubry and contributors
+  URL:       https://github.com/aaubry/YamlDotNet/wiki
+
+Package: xunit 2.9.3
+  License:   Apache-2.0
+  Authors:   jnewkirk,bradwilson
+  Copyright: Copyright (C) .NET Foundation
+
+Package: xunit.abstractions 2.0.3
+  License:   Apache-2.0
+  Authors:   James Newkirk,Brad Wilson
+  URL:       https://github.com/xunit/xunit
+
+Package: xunit.analyzers 1.18.0
+  License:   Apache-2.0
+  Authors:   jnewkirk,bradwilson,marcind
+  Copyright: Copyright (C) .NET Foundation
+
+Package: xunit.assert 2.9.3
+  License:   Apache-2.0
+  Authors:   jnewkirk,bradwilson
+  Copyright: Copyright (C) .NET Foundation
+
+Package: xunit.core 2.9.3
+  License:   Apache-2.0
+  Authors:   jnewkirk,bradwilson
+  Copyright: Copyright (C) .NET Foundation
+
+Package: xunit.extensibility.core 2.9.3
+  License:   Apache-2.0
+  Authors:   jnewkirk,bradwilson
+  Copyright: Copyright (C) .NET Foundation
+
+Package: xunit.extensibility.execution 2.9.3
+  License:   Apache-2.0
+  Authors:   jnewkirk,bradwilson
+  Copyright: Copyright (C) .NET Foundation
+
+Package: xunit.runner.visualstudio 3.0.2
+  License:   Apache-2.0
+  Authors:   jnewkirk,bradwilson
+  Copyright: Copyright (C) .NET Foundation
+
+========================================================================
+End of Third-Party Notices.

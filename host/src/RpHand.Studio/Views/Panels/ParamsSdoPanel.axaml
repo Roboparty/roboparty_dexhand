@@ -1,0 +1,166 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="RpHand.Studio.Views.Panels.ParamsSdoPanel">
+  <TabControl Margin="4">
+    <!-- Tab 1: 257 DH116S Drive Parameters -->
+    <TabItem x:Name="TabParams" Header="驱动参数表">
+      <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="4">
+        <!-- Row 0: Group filter + Axis selector -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+          <ComboBox x:Name="CmbGroup"
+                    Grid.Column="0"
+                    HorizontalAlignment="Stretch"
+                    Margin="0,0,6,0"
+                    SelectionChanged="OnFilterChanged" />
+          <ComboBox x:Name="CmbAxis"
+                    Grid.Column="1"
+                    MinWidth="150"
+                    SelectionChanged="OnAxisChanged" />
+        </Grid>
+
+        <!-- Row 1: Search box -->
+        <TextBox x:Name="TxtSearch"
+                 Grid.Row="1"
+                 Margin="0,0,0,6"
+                 Watermark="搜索 P码 / 参数名 / SDO地址 (如 P40.32 或 0x2017)..."
+                 TextChanged="OnSearchTextChanged" />
+
+        <!-- Row 2: Action toolbar -->
+        <WrapPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,6">
+          <ToggleButton x:Name="BtnWriteLock"
+                        Content="写入已锁定"
+                        Margin="0,0,4,4"
+                        IsChecked="False"
+                        IsCheckedChanged="OnWriteLockToggled" />
+          <Button x:Name="BtnReadSelected"
+                  Content="读取选中"
+                  Margin="0,0,4,4"
+                  Click="OnReadSelectedClick" />
+          <Button x:Name="BtnReadVisible"
+                  Content="批量读可见"
+                  Margin="0,0,4,4"
+                  Click="OnReadVisibleClick" />
+          <Button x:Name="BtnWriteDirty"
+                  Content="写入修改"
+                  Margin="0,0,4,4"
+                  Classes="accent"
+                  IsEnabled="False"
+                  Click="OnWriteDirtyClick" />
+          <Button x:Name="BtnSaveEeprom"
+                  Content="保存 EEPROM"
+                  Margin="0,0,4,4"
+                  Background="#26D97706"
+                  BorderBrush="#99D97706"
+                  IsEnabled="False"
+                  Click="OnSaveEepromClick" />
+          <Button x:Name="BtnExportSnapshot"
+                  Content="导出 JSON 快照"
+                  Margin="0,0,4,4"
+                  Click="OnExportSnapshotClick" />
+        </WrapPanel>
+
+        <!-- Row 3: Parameter DataGrid -->
+        <DataGrid x:Name="ParamsGrid"
+                  Grid.Row="3"
+                  Margin="0,0,0,6"
+                  AutoGenerateColumns="False"
+                  CanUserReorderColumns="False"
+                  CanUserResizeColumns="True"
+                  CanUserSortColumns="False"
+                  GridLinesVisibility="All"
+                  HeadersVisibility="Column"
+                  SelectionMode="Single"
+                  SelectionChanged="OnParamSelectionChanged">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="P码" Binding="{Binding PCode}" Width="66" IsReadOnly="True" />
+            <DataGridTextColumn Header="参数名称" Binding="{Binding ParamName}" Width="*" IsReadOnly="True" />
+            <DataGridTextColumn Header="SDO地址" Binding="{Binding SdoAddress}" Width="96" IsReadOnly="True" />
+            <DataGridTemplateColumn Header="当前值(双击改)" Width="110">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate>
+                  <Border Background="{Binding ValueBackground}" Padding="6,2">
+                    <TextBlock Text="{Binding CurrentValue}"
+                               Foreground="{Binding ValueForeground}"
+                               FontWeight="{Binding ValueFontWeight}"
+                               VerticalAlignment="Center" />
+                  </Border>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+              <DataGridTemplateColumn.CellEditingTemplate>
+                <DataTemplate>
+                  <TextBox Text="{Binding CurrentValue, Mode=TwoWay}"
+                           IsReadOnly="{Binding IsCellReadOnly}"
+                           Padding="4,2"
+                           VerticalContentAlignment="Center" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellEditingTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTextColumn Header="默认值" Binding="{Binding DefaultValue}" Width="74" IsReadOnly="True" />
+            <DataGridTextColumn Header="范围" Binding="{Binding Range}" Width="110" IsReadOnly="True" />
+            <DataGridTextColumn Header="单位" Binding="{Binding Unit}" Width="58" IsReadOnly="True" />
+            <DataGridTextColumn Header="权限" Binding="{Binding Access}" Width="54" IsReadOnly="True" />
+          </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- Row 4: Selected parameter description & status -->
+        <TextBlock x:Name="LblDesc"
+                   Grid.Row="4"
+                   Text="选中参数查看说明；解锁写入后双击当前值修改并点「写入修改」，确认后「保存 EEPROM」。"
+                   Foreground="#64748B"
+                   FontSize="11.5"
+                   TextWrapping="Wrap" />
+      </Grid>
+    </TabItem>
+
+    <!-- Tab 2: Raw SDO Engineer Console -->
+    <TabItem x:Name="TabRawSdo" Header="原生 SDO 控制台">
+      <Grid RowDefinitions="Auto,Auto,Auto,*" Margin="6">
+        <!-- Input form -->
+        <Grid Grid.Row="0" RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto,*" Margin="0,0,0,8">
+          <TextBlock x:Name="LblIdx" Grid.Row="0" Grid.Column="0" Text="Index (Hex):" VerticalAlignment="Center" Margin="0,0,6,6" />
+          <TextBox x:Name="TxtSdoIndex" Grid.Row="0" Grid.Column="1" Text="0x200E" Margin="0,0,12,6" />
+
+          <TextBlock x:Name="LblSub" Grid.Row="0" Grid.Column="2" Text="SubIndex (Hex):" VerticalAlignment="Center" Margin="0,0,6,6" />
+          <TextBox x:Name="TxtSdoSubIndex" Grid.Row="0" Grid.Column="3" Text="0x01" Margin="0,0,0,6" />
+
+          <TextBlock x:Name="LblLen" Grid.Row="1" Grid.Column="0" Text="长度:" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <ComboBox x:Name="CmbSdoSize" Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" Margin="0,0,12,0" SelectedIndex="1">
+            <ComboBoxItem Content="1 Byte (0x2F)" Tag="1" />
+            <ComboBoxItem Content="2 Bytes (0x2B)" Tag="2" />
+            <ComboBoxItem Content="4 Bytes (0x23)" Tag="4" />
+          </ComboBox>
+
+          <TextBlock x:Name="LblVal" Grid.Row="1" Grid.Column="2" Text="写入值 (Dec/Hex):" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <TextBox x:Name="TxtSdoValue" Grid.Row="1" Grid.Column="3" Text="1" />
+        </Grid>
+
+        <!-- Quick SDO Presets -->
+        <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,6">
+          <Button Content="固件版本 (0x200E:1E)" Margin="0,0,4,4" Click="OnPresetFwClick" />
+          <Button Content="左右手 (0x2030:05)" Margin="0,0,4,4" Click="OnPresetHandSideClick" />
+          <Button Content="安全电流 P40.32 (0x2017:01)" Margin="0,0,4,4" Click="OnPresetSafeCurClick" />
+          <Button Content="轴1 SN (0x2030:06)" Margin="0,0,4,4" Click="OnPresetSnClick" />
+        </WrapPanel>
+
+        <!-- Action buttons -->
+        <WrapPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,8">
+          <Button x:Name="BtnRawRead" Content="SDO 读取 (0x40)" Margin="0,0,6,4" Classes="accent" Click="OnRawReadClick" />
+          <Button x:Name="BtnRawWrite" Content="SDO 写入" Margin="0,0,6,4" Background="#26D97706" BorderBrush="#99D97706" Click="OnRawWriteClick" />
+          <Button x:Name="BtnRawSaveEeprom" Content="保存 EEPROM" Margin="0,0,6,4" Background="#26DC2626" BorderBrush="#99DC2626" Click="OnSaveEepromClick" />
+          <Button x:Name="BtnClearConsole" Content="清空输出" Margin="0,0,4,4" Click="OnClearConsoleClick" />
+        </WrapPanel>
+
+        <!-- Output log -->
+        <TextBox x:Name="TxtSdoOutput"
+                 Grid.Row="3"
+                 IsReadOnly="True"
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 FontFamily="Cascadia Mono, Consolas, Liberation Mono, Monospace"
+                 FontSize="12"
+                 Watermark="SDO 原始请求/应答与 Abort 码解析将显示在此处..."
+                 ScrollViewer.VerticalScrollBarVisibility="Auto" />
+      </Grid>
+    </TabItem>
+  </TabControl>
+</UserControl>

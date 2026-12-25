@@ -3,6 +3,7 @@
 // Copyright (C) 2026 wentywenty
 // Copyright (C) 2026 cwl
 // Copyright (C) 2026 Guangxin YANG
+// Copyright (C) 2026 Duanle
 
 #include "protocol.hpp"
 #include <algorithm>
@@ -48,12 +49,30 @@ Bytes command_payload(Command command, const CommandState& s, std::uint8_t frame
     }
     return out;
 }
+Bytes feedback_config_payload(std::uint8_t divider) {
+    if (divider == 0) throw std::invalid_argument("feedback divider must be 1..255");
+    return {0, 4, 0x50, divider, 0x5a, divider};
+}
 Bytes sdo_payload(SdoCommand type, std::uint16_t index, std::uint8_t subindex, std::uint16_t value) {
     Bytes out;
     out.push_back(type == SdoCommand::Read ? 0x40 : 0x2b);
     u16(out,index); out.push_back(subindex);
     if (type == SdoCommand::Write) u16(out,value);
     out.resize(8,0);
+    return out;
+}
+Bytes sdo_write_payload(std::uint16_t index, std::uint8_t subindex, std::uint32_t value, int byte_size) {
+    std::uint8_t cmd = 0x2b;
+    if (byte_size == 1) cmd = 0x2f;
+    else if (byte_size == 4) cmd = 0x23;
+    else if (byte_size != 2) throw std::invalid_argument("SDO write byte_size must be 1, 2, or 4");
+    Bytes out;
+    out.push_back(cmd);
+    u16(out, index);
+    out.push_back(subindex);
+    for (int i = 0; i < byte_size; ++i)
+        out.push_back(static_cast<std::uint8_t>((value >> (8 * i)) & 0xffu));
+    out.resize(8, 0);
     return out;
 }
 
@@ -135,6 +154,16 @@ float Kinematics::angle_from_position(int axis, int pos) const {
     if (l.max_position>l.min_position) angle=static_cast<float>(pos-l.min_position)/static_cast<float>(l.max_position-l.min_position)*range+low;
     return std::clamp(linkage_to_finger(axis,angle),l.min_angle,l.max_angle);
 }
+int Kinematics::position_from_angle(int axis, float angle) const {
+    const auto& l = limits(axis);
+    const float clamped = std::clamp(angle, l.min_angle, l.max_angle);
+    const float low = finger_to_linkage(axis, l.min_angle);
+    const float range = finger_to_linkage(axis, l.max_angle) - low;
+    if (std::fabs(range) <= 1e-6f || l.max_position <= l.min_position) return l.min_position;
+    const float ratio = (finger_to_linkage(axis, clamped) - low) / range;
+    const int pos = static_cast<int>(std::lround(ratio * static_cast<float>(l.max_position - l.min_position))) + l.min_position;
+    return std::clamp(pos, l.min_position, l.max_position);
+}
 
 DecodeResult decode_motor_feedback(const Bytes& p,const Kinematics& kin,std::array<FeedbackAxis,30>& state) {
     struct Config { int type,max,start,stride; bool position,velocity,current,sensor,status; };
@@ -149,7 +178,7 @@ DecodeResult decode_motor_feedback(const Bytes& p,const Kinematics& kin,std::arr
         {0xf0,5,0,12,0,0,0,1,0},{0xf1,1,5,36,0,0,0,1,0},
         {0xf2,2,0,30,0,0,0,1,0},{0xf3,2,2,30,0,0,0,1,0},{0xf4,2,4,30,0,0,0,1,0}
     };
-    if (p.size()<3 || !valid_feedback(p[0], p[1], p.size())) return DecodeResult::Malformed;
+    if (p.size()<3 || p.size()>64 || !valid_feedback(p[0], p[1], static_cast<unsigned>(p.size()))) return DecodeResult::Malformed;
     const Config* c=nullptr;
     for(const auto& x:configs)if(x.type==p[0]){c=&x;break;}
     if(!c)return DecodeResult::Malformed;

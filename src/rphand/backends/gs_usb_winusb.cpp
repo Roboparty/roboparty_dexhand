@@ -3,6 +3,7 @@
 // Copyright (C) 2026 wentywenty
 // Copyright (C) 2026 cwl
 // Copyright (C) 2026 Guangxin YANG
+// Copyright (C) 2026 Duanle
 
 #include "gs_usb_winusb.hpp"
 #include "gs_usb_protocol.hpp"
@@ -100,7 +101,9 @@ struct GsUsbWinUsb::Impl {
     bool failed = false;
     unsigned status_messages = 0;
     bool send_failure_reported = false;
+    bool tx_brs = true;
     bool trace = false;
+    std::atomic<bool> ota_mode{false};
     std::chrono::steady_clock::time_point trace_start = std::chrono::steady_clock::now();
 
     void trace_io(const char* phase, const unsigned char* bytes = nullptr,
@@ -234,21 +237,35 @@ struct GsUsbWinUsb::Impl {
 GsUsbWinUsb::GsUsbWinUsb() : impl_(std::make_unique<Impl>()) {}
 GsUsbWinUsb::~GsUsbWinUsb() { close(); }
 void GsUsbWinUsb::close() { impl_->close(); }
+void GsUsbWinUsb::set_ota_mode(bool enabled) { impl_->ota_mode.store(enabled); }
 bool GsUsbWinUsb::open(const ConnectionOptions& options) {
     close();
+    impl_->ota_mode.store(false);
     if (options.channel != 0 || options.bitrate <= 0 || options.data_bitrate <= 0 ||
-        options.node_id < 1 || options.node_id > 127) return reject("invalid connection options");
+        options.node_id < 0 || options.node_id > 127 ||
+        !(options.arb_sample_point > 0.5 && options.arb_sample_point < 0.95) ||
+        !(options.data_sample_point > 0.5 && options.data_sample_point < 0.95))
+        return reject("invalid connection options");
     auto& d = *impl_;
     char trace_value[2]{};
     d.trace = GetEnvironmentVariableA("RPHAND_USB_TRACE", trace_value, sizeof(trace_value)) == 1
         && trace_value[0] == '1';
+    // Real A8FA:8598 adapters in gs_usb mode expose no TDC (features=0x5bb) and fail
+    // TX with BRS=1 at both <=2 Mbps and 5 Mbps data phases, while receiving 2M/5M
+    // BRS=1 replies from the hand cleanly. Default TX BRS off unless explicitly forced.
+    d.tx_brs = false;
+    char brs_value[2]{};
+    if (GetEnvironmentVariableA("RPHAND_USB_TX_BRS", brs_value, sizeof(brs_value)) == 1) {
+        if (brs_value[0] == '0') d.tx_brs = false;
+        else if (brs_value[0] == '1') d.tx_brs = true;
+    }
     d.trace_start = std::chrono::steady_clock::now();
     auto initialize = [&] {
         if (!d.access(options.serial)) return false;
         std::array<unsigned char, 20> nominal{}, data{};
         const auto clock = gs::get32(d.capabilities.data()+4);
-        if (!gs::timing(clock, options.bitrate, gs::limits(d.capabilities.data()+8), nominal) ||
-            !gs::timing(clock, options.data_bitrate, gs::limits(d.capabilities.data()+40), data))
+        if (!gs::timing(clock, options.bitrate, gs::limits(d.capabilities.data()+8), nominal, options.arb_sample_point) ||
+            !gs::timing(clock, options.data_bitrate, gs::limits(d.capabilities.data()+40), data, options.data_sample_point))
             return reject("requested bitrates cannot be represented by device timing limits");
         ULONG timeout = 20;
         if (!WinUsb_SetPipePolicy(d.usb, d.input, PIPE_TRANSFER_TIMEOUT, sizeof(timeout), &timeout))
@@ -308,7 +325,7 @@ bool GsUsbWinUsb::send(unsigned id, const unsigned char* data, unsigned size, in
             return false;
         }
         slot = static_cast<unsigned>(std::find(d.pending.begin(), d.pending.end(), false) - d.pending.begin());
-        if (!gs::encode(packet, slot, 0, id, data, size, extended != 0)) { ++errors_; return false; }
+        if (!gs::encode(packet, slot, 0, id, data, size, extended != 0, d.tx_brs)) { ++errors_; return false; }
         d.pending[slot] = true;
     }
     ULONG sent = 0;
@@ -324,7 +341,8 @@ int GsUsbWinUsb::receive(CanFrame& frame) {
     { std::lock_guard<std::mutex> lock(d.mutex); if (d.failed) return -1; }
     unsigned echo = 0;
     const char* reason = "";
-    auto kind = d.receive_buffer.next(frame, echo, &reason);
+    const bool ota = d.ota_mode.load();
+    auto kind = d.receive_buffer.next(frame, echo, &reason, true, ota);
     if (kind == gs::Kind::Incomplete) {
         std::array<unsigned char, gs::ReceiveBuffer::max_chunk> packet{};
         ULONG received = 0;
@@ -339,7 +357,7 @@ int GsUsbWinUsb::receive(CanFrame& frame) {
         if (!d.receive_buffer.append(packet.data(), received, received < d.input_packet_size)) {
             reject("USB receive assembly capacity exceeded"); d.broken(); return -1;
         }
-        kind = d.receive_buffer.next(frame, echo, &reason);
+        kind = d.receive_buffer.next(frame, echo, &reason, true, ota);
     }
     switch (kind) {
     case gs::Kind::Failure:
@@ -358,7 +376,11 @@ int GsUsbWinUsb::receive(CanFrame& frame) {
     case gs::Kind::Incomplete:
     case gs::Kind::Ignore: return 0;
     case gs::Kind::Frame:
-        return frame.can_id == 0x480 + d.node || frame.can_id == 0x580 + d.node ? 1 : 0;
+        if (frame.extended)
+            return d.node > 0 && frame.can_id == 0x7000u + d.node ? 1 : 0;
+        if (d.node == 0)
+            return frame.can_id >= 0x581u && frame.can_id <= 0x5ffu ? 1 : 0;
+        return frame.can_id == 0x480u + d.node || frame.can_id == 0x580u + d.node ? 1 : 0;
     }
     return -1;
 }

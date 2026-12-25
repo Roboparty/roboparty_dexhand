@@ -1,0 +1,148 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="RpHand.Studio.Views.Dialogs.OtaDialog"
+        Title="OTA 固件升级与 Recovery 恢复 — RP Hand Studio"
+        Width="700"
+        Height="660"
+        MinWidth="620"
+        MinHeight="540"
+        WindowStartupLocation="CenterOwner"
+        CanResize="True">
+
+  <Grid RowDefinitions="Auto,*,Auto" Margin="16">
+
+    <!-- Top Device Summary & Safety Notice Strip -->
+    <Border Grid.Row="0" Classes="CardBorder" Padding="12" CornerRadius="8" BorderThickness="1" BorderBrush="#3364748B" Margin="0,0,0,10">
+      <StackPanel Spacing="6">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Grid.Column="0" x:Name="LblDeviceSummary" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" />
+          <Border Grid.Column="1" x:Name="BdgConnMode" CornerRadius="4" Padding="8,2" VerticalAlignment="Center" Background="#475569">
+            <TextBlock x:Name="LblConnMode" Text="未连接" FontSize="11.5" FontWeight="SemiBold" Foreground="White" />
+          </Border>
+        </Grid>
+        <TextBlock Text="⚠ 安全须知：刷写期间请保持 24V 供电稳定，严禁断电、热插拔 CAN-FD 适配器或强制关闭软件；必须使用官方原始 .upd 文件（禁止重命名）。"
+                   FontSize="11.5" Foreground="#D97706" FontWeight="SemiBold" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+
+    <!-- Main Content Area -->
+    <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,*,Auto">
+
+      <!-- Firmware File Picker & Nearby Scan -->
+      <Border Grid.Row="0" Classes="CardBorder" Padding="12" CornerRadius="8" BorderThickness="1" BorderBrush="#3364748B" Margin="0,0,0,10">
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <TextBlock Grid.Column="0" Text="固件文件 (.upd):" VerticalAlignment="Center" Margin="0,0,8,0" FontWeight="SemiBold" />
+            <TextBox Grid.Column="1" x:Name="TxtFirmwarePath" Watermark="请选择官方原始 DH116SL/R-CANFD-APP-*.upd 文件..."
+                     Margin="0,0,8,0" TextChanged="OnFirmwarePathTextChanged" />
+            <Button Grid.Column="2" x:Name="BtnBrowseFirmware" Content="选择固件..." Classes="PrimaryBtn"
+                    Click="OnBrowseFirmwareClick" />
+          </Grid>
+
+          <Grid x:Name="PnlNearbyFirmware" ColumnDefinitions="Auto,*" IsVisible="False">
+            <TextBlock Grid.Column="0" Text="自动发现固件:" VerticalAlignment="Center" FontSize="11.5" Foreground="#64748B" Margin="0,0,8,0" />
+            <ComboBox Grid.Column="1" x:Name="CmbNearbyFirmware" HorizontalAlignment="Stretch"
+                      SelectionChanged="OnNearbyFirmwareSelected" />
+          </Grid>
+
+          <!-- Expert Options -->
+          <StackPanel Spacing="6" Margin="0,4,0,0">
+            <WrapPanel Orientation="Horizontal">
+              <CheckBox x:Name="ChkForceFlash" Content="Force Flash (强制刷写 / 允许同版本或降级)"
+                        Margin="0,0,16,2"
+                        IsCheckedChanged="OnOptionCheckChanged" />
+              <CheckBox x:Name="ChkRecoveryMode" Content="Recovery Mode (Bootloader 救砖模式)"
+                        Margin="0,0,0,2"
+                        IsCheckedChanged="OnRecoveryModeChanged" />
+            </WrapPanel>
+
+            <TextBlock x:Name="LblExpertWarning" IsVisible="False" FontSize="11.5" Foreground="#DC2626" FontWeight="SemiBold"
+                       TextWrapping="Wrap" />
+
+            <!-- Recovery Parameters Strip (visible only when Recovery Mode checked) -->
+            <Border x:Name="PnlRecoveryParams" IsVisible="False" Padding="8" CornerRadius="6"
+                    BorderThickness="1" BorderBrush="#66DC2626" Background="#14DC2626">
+              <Grid ColumnDefinitions="Auto,104,Auto,104,Auto,*">
+                <TextBlock Grid.Column="0" Text="人工指定手别:" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12" />
+                <ComboBox Grid.Column="1" x:Name="CmbRecoverySide" Margin="0,0,12,0" SelectionChanged="OnRecoveryParamChanged" />
+
+                <TextBlock Grid.Column="2" Text="Node ID:" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12" />
+                <NumericUpDown Grid.Column="3" x:Name="SpnRecoveryNode" Minimum="1" Maximum="127" Increment="1" Value="1"
+                               Width="92" HorizontalAlignment="Left"
+                               FormatString="0" Margin="0,0,12,0" ValueChanged="OnRecoveryNodeChanged" />
+
+                <TextBlock Grid.Column="4" Text="波特率:" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12" />
+                <ComboBox Grid.Column="5" x:Name="CmbRecoveryBaud" HorizontalAlignment="Stretch"
+                          SelectionChanged="OnRecoveryParamChanged" />
+              </Grid>
+            </Border>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Live Firmware Audit Card -->
+      <Border Grid.Row="1" Classes="CardBorder" Padding="12" CornerRadius="8" BorderThickness="1" BorderBrush="#3364748B" Margin="0,0,0,10">
+        <StackPanel Spacing="8">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Grid.Column="0" Text="固件安全预检 (OtaEngine.AuditFirmwareFile)" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" />
+            <Border Grid.Column="1" x:Name="BdgAuditVerdict" CornerRadius="4" Padding="10,3" Background="#475569">
+              <TextBlock x:Name="LblAuditVerdict" Text="待选择固件" FontSize="11.5" FontWeight="Bold" Foreground="White" />
+            </Border>
+          </Grid>
+
+          <Grid ColumnDefinitions="110,*,110,*" RowDefinitions="Auto,Auto,Auto">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="解析手别:" FontSize="12" Foreground="#64748B" Margin="0,2" />
+            <TextBlock Grid.Row="0" Grid.Column="1" x:Name="LblAuditSide" Text="--" FontSize="12" FontWeight="SemiBold" Margin="0,2,10,2" />
+
+            <TextBlock Grid.Row="0" Grid.Column="2" Text="目标版本:" FontSize="12" Foreground="#64748B" Margin="0,2" />
+            <TextBlock Grid.Row="0" Grid.Column="3" x:Name="LblAuditVersion" Text="--" FontSize="12" FontWeight="SemiBold" Margin="0,2" />
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="左右手门禁:" FontSize="12" Foreground="#64748B" Margin="0,2" />
+            <TextBlock Grid.Row="1" Grid.Column="1" x:Name="LblSideGate" Text="--" FontSize="12" FontWeight="SemiBold" Margin="0,2,10,2" />
+
+            <TextBlock Grid.Row="1" Grid.Column="2" Text="降级/重刷门禁:" FontSize="12" Foreground="#64748B" Margin="0,2" />
+            <TextBlock Grid.Row="1" Grid.Column="3" x:Name="LblVersionGate" Text="--" FontSize="12" FontWeight="SemiBold" Margin="0,2" />
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="SHA-256:" FontSize="12" Foreground="#64748B" Margin="0,2" />
+            <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="8" Margin="0,2">
+              <TextBlock x:Name="LblAuditSha" Text="--" FontSize="11.5" FontFamily="Consolas, Menlo, Monaco, monospace" VerticalAlignment="Center" />
+              <Border x:Name="BdgChecksum" CornerRadius="4" Padding="6,1" IsVisible="False">
+                <TextBlock x:Name="LblChecksumBadge" FontSize="11" FontWeight="SemiBold" Foreground="White" />
+              </Border>
+            </StackPanel>
+          </Grid>
+
+          <StackPanel x:Name="PnlAuditMessages" Spacing="2" />
+        </StackPanel>
+      </Border>
+
+      <!-- Progress Bar & Status -->
+      <StackPanel Grid.Row="2" Spacing="4" Margin="0,0,0,8">
+        <ProgressBar x:Name="PrgOta" Minimum="0" Maximum="100" Value="0" Height="20" ShowProgressText="True" />
+        <TextBlock x:Name="LblOtaStatus" Text="请选择官方 .upd 固件以执行安全预检。" FontSize="12" Foreground="#64748B" />
+      </StackPanel>
+
+      <!-- Live Scrollable OTA Log -->
+      <TextBox Grid.Row="3" x:Name="TxtOtaLog" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+               FontFamily="Consolas, Menlo, Monaco, monospace" FontSize="11.5"
+               ScrollViewer.VerticalScrollBarVisibility="Auto"
+               Watermark="OTA 握手、擦写与传输实时日志将显示在此处..." />
+
+      <!-- Final JSONL Audit Path Strip -->
+      <Grid Grid.Row="4" ColumnDefinitions="Auto,*,Auto" Margin="0,8,0,0">
+        <TextBlock Grid.Column="0" Text="JSONL 审计日志:" VerticalAlignment="Center" FontSize="11.5" Foreground="#64748B" Margin="0,0,8,0" />
+        <TextBox Grid.Column="1" x:Name="TxtAuditLogPath" IsReadOnly="True" FontSize="11.5"
+                 FontFamily="Consolas, Menlo, Monaco, monospace" Watermark="刷写完成后生成 JSONL 审计日志路径" Margin="0,0,8,0" />
+        <Button Grid.Column="2" x:Name="BtnCopyAuditPath" Content="复制路径" IsEnabled="False" Click="OnCopyAuditPathClick" />
+      </Grid>
+    </Grid>
+
+    <!-- Bottom Action Buttons -->
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button x:Name="BtnStartOta" Content="开始安全刷写" Classes="WarningBtn" MinWidth="112" IsEnabled="False"
+              Click="OnStartOtaClick" />
+      <Button x:Name="BtnAbortOta" Content="中止刷写" MinWidth="88" IsEnabled="False" Click="OnAbortOtaClick" />
+      <Button x:Name="BtnClose" Content="关闭" MinWidth="84" Click="OnCloseClick" />
+    </StackPanel>
+  </Grid>
+</Window>
